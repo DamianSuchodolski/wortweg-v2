@@ -92,7 +92,7 @@ Pierwsze wdrożenie przechodzi, ale pod nazwą `10x-astro-starter`, bo nikt nie 
 | Podgląd wersji działa na produkcyjnej bazie i sekretach | Devil's advocate | M | H | Nie używać podglądów do testów zapisujących dane; zmiany dotykające danych sprawdzać na lokalnym Supabase. |
 | Rollback kodu przy już zastosowanej migracji | Pre-mortem | M | H | Migracje zgodne wstecz: najpierw dodanie, usunięcie dopiero w kolejnym wdrożeniu. |
 | Sekrety ustawione w GitHubie, a nie w Workerze | Pre-mortem | M | H | Po wdrożeniu uruchomić `npm run smoke` z `BASE_URL` produkcji; `npx wrangler secret list` przed pierwszym wdrożeniem. |
-| Wdrożenie pod nazwą szablonu | Unknown unknowns | H | L | Zmienić `name` w `wrangler.jsonc` na `wortweg` przed pierwszym wdrożeniem. |
+| Wdrożenie pod nazwą szablonu | Unknown unknowns | H | L | Zmienić `name` w `wrangler.jsonc` na `wortweg-v2` (`wortweg` zajmuje stary Worker na tym samym koncie) przed pierwszym wdrożeniem. |
 | Maile potwierdzające nie dochodzą przy grupowej rejestracji | Pre-mortem (nieobjęte badaniem) | M | H | Sprawdzić limit nadawcy Supabase; zdecydować o własnym SMTP albo wyłączeniu potwierdzenia e-mail. |
 | Projekt Supabase uśpiony po okresie bez aktywności | Unknown unknowns (nieobjęte badaniem) | M | M | Sprawdzić zasady darmowego planu Supabase przed przerwą w zajęciach. |
 | Rozbieżność `tech-stack.md` z repozytorium (Pages, `main`) | Research finding | H | L | Traktować ten plik jako nadrzędny w sprawie platformy i gałęzi; poprawić wpisy przy najbliższej zmianie `tech-stack.md`. |
@@ -102,7 +102,7 @@ Pierwsze wdrożenie przechodzi, ale pod nazwą `10x-astro-starter`, bo nikt nie 
 
 Polecenia sprawdzone względem wersji w repozytorium: `@astrojs/cloudflare` 14.4.3, `astro` 7.5.3, `wrangler` 4.176.2. Nie dotyczą adaptera 15.
 
-1. Zmień `name` w `wrangler.jsonc` z `10x-astro-starter` na `wortweg`.
+1. Zmień `name` w `wrangler.jsonc` z `10x-astro-starter` na `wortweg-v2`.
 2. Zaloguj się: `npx wrangler login`.
 3. Zbuduj i wdróż: `npm run build`, potem `npx wrangler deploy`. Pierwsze wdrożenie tworzy Workera, na którym można ustawić sekrety.
 4. Ustaw sekrety produkcyjnego projektu Supabase: `npx wrangler secret put SUPABASE_URL` i `npx wrangler secret put SUPABASE_KEY`. W ustawieniach logowania Supabase wpisz adres produkcyjny jako adres strony.
