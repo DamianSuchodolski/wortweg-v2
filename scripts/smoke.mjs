@@ -56,15 +56,15 @@ const steps = [
   ["create set rejects anonymous user", () => createSet("anonymous"), { status: 302, location: "/auth/signin" }],
   ["signup creates account A", () => signUp(accountA), { status: 302, location: "/auth/confirm-email" }],
   ["signin rejects wrong password", () => signIn(accountA, "wrong"), { status: 302, location: "/auth/signin?error=" }],
-  ["signin accepts correct password", () => signIn(accountA), { status: 302, location: "/" }],
+  ["signin accepts correct password", () => signIn(accountA), { status: 302, locationIs: "/" }],
   ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
   ["account A creates a set", () => createSet(accountA.setName), { status: 302, locationIs: "/sets" }],
   ["account A sees its set", () => request("/sets"), { status: 200, includes: [accountA.setName] }],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
-  ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
+  ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   ["signup creates account B", () => signUp(accountB), { status: 302, location: "/auth/confirm-email" }],
-  ["signin accepts account B", () => signIn(accountB), { status: 302, location: "/" }],
+  ["signin accepts account B", () => signIn(accountB), { status: 302, locationIs: "/" }],
   ["account B creates a set", () => createSet(accountB.setName), { status: 302, locationIs: "/sets" }],
   [
     // Account B must see its own set (the list works) and must not see account A's set (row level security works).

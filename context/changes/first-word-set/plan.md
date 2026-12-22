@@ -369,11 +369,11 @@ Strona wykonuje jedno zapytanie po indeksie; przy tej skali bez dodatkowych dzia
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 4.2 `npx supabase db push --dry-run` pokazuje tylko migrację `create_word_sets`, a `npx supabase db push` kończy się bez błędu
-- [ ] 4.3 Na produkcji zalogowany uczeń tworzy zestaw i widzi go na `/sets`
-- [ ] 4.4 Na produkcji drugie konto nie widzi tego zestawu
-- [ ] 4.5 `npx wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
+- [x] 4.2 `npx supabase db push --dry-run` pokazuje tylko migrację `create_word_sets`, a `npx supabase db push` kończy się bez błędu
+- [x] 4.3 Na produkcji zalogowany uczeń tworzy zestaw i widzi go na `/sets`
+- [x] 4.4 Na produkcji drugie konto nie widzi tego zestawu
+- [x] 4.5 `npx wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
