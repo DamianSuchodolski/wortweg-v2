@@ -333,30 +333,30 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 090bcaf
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — 090bcaf
+- [x] 2.3 Build przechodzi: `npm run build` — 090bcaf
 
 #### Manual
 
-- [x] 2.4 Ze strony zestawu „Rozpocznij sesję” otwiera sesję z licznikami i polskim znaczeniem pierwszego słówka; źródło strony pytania nie zawiera niemieckiej formy
-- [x] 2.5 Odpowiedź poprawna, poprawna tylko dzięki ae/oe/ue/ss i błędna dają odpowiednio „Poprawnie”, „Poprawnie” i „Błąd” z poprawną formą i datą następnej powtórki
-- [x] 2.6 Odświeżenie strony werdyktu pokazuje „Ta odpowiedź została już zapisana.” i nie zmienia terminu
-- [x] 2.7 Po odpowiedzi na wszystkie słówka strona pokazuje „Na dziś koniec.”
-- [x] 2.8 Strona sesji jest czytelna na telefonie (375 px) i działa w Firefoksie
+- [x] 2.4 Ze strony zestawu „Rozpocznij sesję” otwiera sesję z licznikami i polskim znaczeniem pierwszego słówka; źródło strony pytania nie zawiera niemieckiej formy — 090bcaf
+- [x] 2.5 Odpowiedź poprawna, poprawna tylko dzięki ae/oe/ue/ss i błędna dają odpowiednio „Poprawnie”, „Poprawnie” i „Błąd” z poprawną formą i datą następnej powtórki — 090bcaf
+- [x] 2.6 Odświeżenie strony werdyktu pokazuje „Ta odpowiedź została już zapisana.” i nie zmienia terminu — 090bcaf
+- [x] 2.7 Po odpowiedzi na wszystkie słówka strona pokazuje „Na dziś koniec.” — 090bcaf
+- [x] 2.8 Strona sesji jest czytelna na telefonie (375 px) i działa w Firefoksie — 090bcaf
 
 ### Phase 3: Test dymny i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 3.3 Lint przechodzi: `npm run lint`
-- [ ] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 3.3 Lint przechodzi: `npm run lint`
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1`
+- [x] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1`
 
 ### Phase 4: Wydanie
 
