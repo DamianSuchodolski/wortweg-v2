@@ -43,7 +43,7 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 | ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
 | S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done     |
 | S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done     |
-| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | proposed |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | planning |
 | S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | proposed |
 | S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed |
 | S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed |
@@ -116,7 +116,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
   - Jak odpowiedź poprawna / błędna przekłada się na ocenę 0–5 wymaganą przez SM-2? — Owner: autor. Block: no.
   - Czy sesja obejmuje jeden zestaw, czy wszystkie zestawy ucznia? Roadmapa zakłada jeden zestaw, bo postęp jest liczony na zestaw. — Owner: autor. Block: no.
 - **Risk:** Sedno produktu i najwięcej reguł naraz (tolerancja zapisu, SM-2, trwały zapis odpowiedzi łącznie z pierwszą odpowiedzią na słówko); wymaga automatycznego sprawdzania tych reguł, którego punkt bazowy nie ma. Zapis odpowiedzi musi wystarczyć regule „start” i „teraz” z `S-04`.
-- **Status:** proposed
+- **Status:** planning
 
 ### S-04: Postęp zestawu „start” i „teraz”
 
