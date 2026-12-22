@@ -348,33 +348,33 @@ Zapis to jedno zapytanie `insert` z maksymalnie 200 wierszami; podgląd to jedno
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Lint przechodzi: `npm run lint`
-- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — ec08978
+- [x] 1.2 Lint przechodzi: `npm run lint` — ec08978
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — ec08978
 
 #### Manual
 
-- [x] 1.4 Tabela `words` ma włączone RLS i dokładnie dwie polityki (`select`, `insert`) dla `authenticated`
-- [x] 1.5 Zapytanie SQL jako użytkownik B nie widzi słówek zestawu A, a `insert` do zestawu A kończy się błędem RLS
-- [x] 1.6 Dwa wstawienia tej samej pary różniącej się wielkością liter i spacjami kończą się naruszeniem unikalności
+- [x] 1.4 Tabela `words` ma włączone RLS i dokładnie dwie polityki (`select`, `insert`) dla `authenticated` — ec08978
+- [x] 1.5 Zapytanie SQL jako użytkownik B nie widzi słówek zestawu A, a `insert` do zestawu A kończy się błędem RLS — ec08978
+- [x] 1.6 Dwa wstawienia tej samej pary różniącej się wielkością liter i spacjami kończą się naruszeniem unikalności — ec08978
 
 ### Phase 2: Strona zestawu: podgląd i zapis
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
-- [ ] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.5 Klik w zestaw na `/sets` otwiera `/sets/<id>` z pustym stanem
-- [ ] 2.6 Podgląd pokazuje każdy niepusty wiersz z właściwym statusem i powodem
-- [ ] 2.7 Zapis dodaje rozpoznane słówka w kolejności z listy, a w polu zostają tylko wiersze odrzucone za format (bez duplikatów)
-- [ ] 2.8 Ponowny zapis tej samej listy pokazuje „Zapisane słówka: 0” i wiersze „już jest w zestawie”
-- [ ] 2.9 Lista ponad 200 wierszy daje komunikat o limicie i nic nie zapisuje
-- [ ] 2.10 Strona jest czytelna i używalna przy szerokości telefonu
+- [x] 2.5 Klik w zestaw na `/sets` otwiera `/sets/<id>` z pustym stanem
+- [x] 2.6 Podgląd pokazuje każdy niepusty wiersz z właściwym statusem i powodem
+- [x] 2.7 Zapis dodaje rozpoznane słówka w kolejności z listy, a w polu zostają tylko wiersze odrzucone za format (bez duplikatów)
+- [x] 2.8 Ponowny zapis tej samej listy pokazuje „Zapisane słówka: 0” i wiersze „już jest w zestawie”
+- [x] 2.9 Lista ponad 200 wierszy daje komunikat o limicie i nic nie zapisuje
+- [x] 2.10 Strona jest czytelna i używalna przy szerokości telefonu
 
 ### Phase 3: Test dymny i dokumentacja
 

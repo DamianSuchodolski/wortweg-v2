@@ -69,7 +69,14 @@ if (!supabase) {
       ) : (
         <ul class="space-y-2">
           {sets.map((set) => (
-            <li class="rounded-lg border border-white/10 bg-white/5 px-4 py-3 break-words">{set.name}</li>
+            <li>
+              <a
+                href={`/sets/${set.id}`}
+                class="block rounded-lg border border-white/10 bg-white/5 px-4 py-3 break-words transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+              >
+                {set.name}
+              </a>
+            </li>
           ))}
         </ul>
       )}
