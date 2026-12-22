@@ -23,7 +23,53 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "word_sets": {
+            "word_answers": {
+                  Row: {
+                    "answer": string,"answered_at": string,"correct": boolean,"id": number,"quality": number,"user_id": string,"word_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"answered_at"?: string,"correct": boolean,"id"?: never,"quality": number,"user_id": string,"word_id": string
+                  }
+                  Update: {
+                    "answer"?: string,"answered_at"?: string,"correct"?: boolean,"id"?: never,"quality"?: number,"user_id"?: string,"word_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "word_answers_word_id_fkey"
+      columns: ["word_id"]
+isOneToOne: false
+      referencedRelation: "words"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"word_progress": {
+                  Row: {
+                    "answer_count": number,"due_on": string,"easiness": number,"first_answer_correct": boolean,"interval_days": number,"last_answered_at": string,"repetitions": number,"set_id": string,"user_id": string,"word_id": string,"wrong_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer_count": number,"due_on": string,"easiness": number,"first_answer_correct": boolean,"interval_days": number,"last_answered_at": string,"repetitions": number,"set_id": string,"user_id": string,"word_id": string,"wrong_count": number
+                  }
+                  Update: {
+                    "answer_count"?: number,"due_on"?: string,"easiness"?: number,"first_answer_correct"?: boolean,"interval_days"?: number,"last_answered_at"?: string,"repetitions"?: number,"set_id"?: string,"user_id"?: string,"word_id"?: string,"wrong_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "word_progress_set_id_fkey"
+      columns: ["set_id"]
+isOneToOne: false
+      referencedRelation: "word_sets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "word_progress_word_id_fkey"
+      columns: ["word_id"]
+isOneToOne: true
+      referencedRelation: "words"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"word_sets": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"user_id": string
                   }
@@ -63,7 +109,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "answer_base_form":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"answer_tolerant_form":
+{ Args: { "p_base": string }; Returns: string
+                           },
+"answer_word":
+{ Args: { "p_answer": string,"p_answer_count": number,"p_set_id": string,"p_word_id": string }; Returns: {
+              "applied": boolean,"correct": boolean,"due_on": string,"expected": string,"quality": number
+            }[]
+                           },
+"session_next":
+{ Args: { "p_set_id": string }; Returns: {
+              "answer_count": number,"due_count": number,"new_count": number,"polish": string,"word_id": string
+            }[]
+                           }
           }
           Enums: {
             [_ in never]: never

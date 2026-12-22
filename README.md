@@ -7,7 +7,7 @@ Projekt kursowy 10xDevs (certyfikat 10xBuilder).
 - Wymagania: [`context/foundation/prd.md`](context/foundation/prd.md)
 - Stack i wdrożenie: [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md), [`context/foundation/infrastructure.md`](context/foundation/infrastructure.md), [`context/deployment/deploy-plan.md`](context/deployment/deploy-plan.md)
 
-Push do `main` wdraża produkcję przez Cloudflare Workers Builds; pull requesty sprawdza GitHub Actions (lint, `astro check`, build, smoke test).
+Push do `main` wdraża produkcję przez Cloudflare Workers Builds; pull requesty sprawdza GitHub Actions (lint, `astro check`, build, testy bazy pgTAP, smoke test).
 
 Szkielet pochodzi z 10x Astro Startera — opis poniżej.
 
@@ -147,14 +147,15 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 ### Auth routes
 
-| Route                 | Description                                                              |
-| --------------------- | ------------------------------------------------------------------------ |
-| `/auth/signin`        | Email/password sign-in form                                              |
-| `/auth/signup`        | Email/password sign-up form                                              |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                      |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)  |
-| `/sets`               | The learner's word sets: create a set, list own sets (protected)         |
-| `/sets/[id]`          | One set: its words, paste a list with a row preview and save (protected) |
+| Route                 | Description                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `/auth/signin`        | Email/password sign-in form                                                        |
+| `/auth/signup`        | Email/password sign-up form                                                        |
+| `/auth/confirm-email` | Post-signup "check your inbox" page                                                |
+| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)            |
+| `/sets`               | The learner's word sets: create a set, list own sets (protected)                   |
+| `/sets/[id]`          | One set: its words, paste a list with a row preview and save (protected)           |
+| `/sets/[id]/session`  | Review session on one set: answer in German, verdict, SM-2 next review (protected) |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 
@@ -178,7 +179,7 @@ Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once) and checks that neither account can see or add to the other's set. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session) and checks that neither account can see, add to or answer in the other's set. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
 
 ```bash
 npm run dev            # or: npm run build && npm run preview
@@ -189,12 +190,22 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
+## Database tests
+
+The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function:
+
+```bash
+npx supabase test db
+```
+
+It needs the local Supabase running. On Windows, if pulling the `pg_prove` image fails on `docker-credential-desktop`, point Docker at an empty config for that command: `DOCKER_CONFIG=<folder with config.json containing {}> DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine npx supabase test db`.
+
 ## CI
 
 GitHub Actions runs two jobs on every push and PR to `main`:
 
 - **ci** — lint, `astro check` and build. No secrets required.
-- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **smoke** — starts a local Supabase via the Supabase CLI, runs the database tests (`supabase test db`), builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
 
 ## License
 

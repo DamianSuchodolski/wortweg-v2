@@ -76,6 +76,42 @@ async function saveTwiceAtOnce() {
   return request(`/sets/${setIdA}`);
 }
 
+// The session page carries the question in hidden fields; the current one is read from the page and kept here,
+// and the right answer is looked up by the Polish meaning shown, so the steps do not depend on the order of words
+// saved at the same moment.
+const SESSION_WORD = /name="word_id" value="([0-9a-f-]{36})"/;
+const SESSION_COUNT = /name="answer_count" value="(\d+)"/;
+const germanFor = { pies: "der Hund", kot: "die Katze", okno: "das Fenster", stół: "der Tisch" };
+let question = { wordId: "", answerCount: "", polish: "" };
+let setIdB = "";
+
+async function readQuestion() {
+  const response = await request(`/sets/${setIdA}/session`);
+  question = {
+    wordId: SESSION_WORD.exec(response.body)?.[1] ?? "",
+    answerCount: SESSION_COUNT.exec(response.body)?.[1] ?? "",
+    polish: Object.keys(germanFor).find((polish) => response.body.includes(`>${polish}<`)) ?? "",
+  };
+  return response;
+}
+
+const answer = (setId, text) =>
+  request(`/sets/${setId}/session`, {
+    method: "POST",
+    form: { word_id: question.wordId, answer_count: question.answerCount, answer: text },
+  });
+
+async function answerNextCorrectly() {
+  await readQuestion();
+  return answer(setIdA, germanFor[question.polish] ?? "unknown");
+}
+
+async function readSetIdB() {
+  const response = await request("/sets");
+  setIdB = SET_LINK.exec(response.body)?.[1] ?? "";
+  return response;
+}
+
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
 // "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
 // `count: [[text, n], ...]` requires each text to occur exactly n times in the body.
@@ -87,6 +123,11 @@ const steps = [
   [
     "set page redirects anonymous user",
     () => request(`/sets/${missingSetId}`),
+    { status: 302, location: "/auth/signin" },
+  ],
+  [
+    "session page redirects anonymous user",
+    () => request(`/sets/${missingSetId}/session`),
     { status: 302, location: "/auth/signin" },
   ],
   ["signup creates account A", () => signUp(accountA), { status: 302, location: "/auth/confirm-email" }],
@@ -137,6 +178,35 @@ const steps = [
       ],
     },
   ],
+  [
+    // The question shows only the Polish meaning: the German answer must not be anywhere in the page.
+    "account A starts a review session",
+    readQuestion,
+    { status: 200, includes: [">pies<", "Nowe: 4"], excludes: ["Hund"] },
+  ],
+  [
+    "an answer with capitals and extra spaces is correct",
+    () => answer(setIdA, "Der  Hund"),
+    { status: 200, includes: ["Poprawnie", '<span lang="de">der Hund</span>', "(jutro)"] },
+  ],
+  [
+    "sending the same answer again changes nothing",
+    () => answer(setIdA, "Der  Hund"),
+    { status: 200, includes: ["Ta odpowiedź została już zapisana."], excludes: ["Poprawnie"] },
+  ],
+  ["the session moves on to the next word", readQuestion, { status: 200, includes: [">kot<", "Nowe: 3"] }],
+  [
+    "a wrong answer shows the correct form",
+    () => answer(setIdA, "der Kater"),
+    { status: 200, includes: ["Błąd", '<span lang="de">die Katze</span>', "(jutro)"] },
+  ],
+  ["account A answers the third word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
+  ["account A answers the fourth word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
+  [
+    "the session ends when every word is answered",
+    () => request(`/sets/${setIdA}/session`),
+    { status: 200, includes: ["Na dziś koniec."] },
+  ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -146,7 +216,7 @@ const steps = [
   [
     // Account B must see its own set (the list works) and must not see account A's set (row level security works).
     "account B sees only its own set",
-    () => request("/sets"),
+    readSetIdB,
     { status: 200, includes: [accountB.setName], excludes: [accountA.setName] },
   ],
   [
@@ -158,6 +228,22 @@ const steps = [
     "account B cannot add words to the set of account A",
     () => pasteWords(setIdA, "save", "das Auto ; samochód"),
     { status: 404, excludes: ["Zapisane słówka"] },
+  ],
+  [
+    "account B cannot open the session of account A",
+    () => request(`/sets/${setIdA}/session`),
+    { status: 404, excludes: ["Do powtórki"] },
+  ],
+  [
+    "account B cannot answer in the session of account A",
+    () => answer(setIdA, "der Tisch"),
+    { status: 404, excludes: ["Poprawnie", "Błąd"] },
+  ],
+  [
+    // Through its own set B reaches answer_word with A's word id: the database must refuse it.
+    "account B cannot answer a word of account A through its own set",
+    () => answer(setIdB, "der Tisch"),
+    { status: 404, includes: ["Nie znaleziono słówka."] },
   ],
   ["signout clears session of account B", () => request("/api/auth/signout", { method: "POST" }), { status: 302 }],
 ];
@@ -186,9 +272,11 @@ function check(actual, expected) {
 
 let failed = 0;
 for (const [name, runStep, expected] of steps) {
+  const started = Date.now();
   const actual = await runStep();
+  const ms = Date.now() - started;
   const problems = check(actual, expected);
-  console.log(`${problems.length ? "FAIL" : "PASS"}  ${name}  -> ${actual.status} ${actual.location}`);
+  console.log(`${problems.length ? "FAIL" : "PASS"}  ${name}  -> ${actual.status} ${actual.location} (${ms} ms)`);
   if (problems.length) {
     failed++;
     console.log(`      expected ${problems.join(", ")}`);

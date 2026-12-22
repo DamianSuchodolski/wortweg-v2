@@ -1,0 +1,274 @@
+---
+import { z } from "zod";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { answerWord, getSessionNext } from "@/lib/services/review-session";
+import { getWordSet, hasWords } from "@/lib/services/words";
+import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import type { AnswerResult, SessionNext, WordSet } from "@/types";
+
+// A review session on plain forms, like the set page: the question is a GET, the answer a POST that
+// shows the verdict, and "Dalej" is a link back to the GET. The German form never reaches the question
+// page; it comes only with the verdict from answer_word. Astro's checkOrigin guards page POSTs.
+
+const MAX_ANSWER_LENGTH = 200;
+const ANSWER_REQUIRED = "Wpisz słówko po niemiecku.";
+
+const answerSchema = z.object({
+  word_id: z.uuid({ error: "Nieznane słówko. Odśwież stronę." }),
+  answer: z
+    .string({ error: ANSWER_REQUIRED })
+    .trim()
+    .min(1, ANSWER_REQUIRED)
+    .max(MAX_ANSWER_LENGTH, `Odpowiedź może mieć najwyżej ${MAX_ANSWER_LENGTH} znaków.`),
+  answer_count: z.coerce.number({ error: "Odśwież stronę." }).int().min(0),
+});
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+let set: WordSet | null = null;
+let notFound: "set" | "word" | null = null;
+let loadError: string | null = null;
+let formError: string | null = null;
+let next: SessionNext | null = null;
+let setHasWords = true;
+let verdict: AnswerResult | null = null;
+let givenAnswer = "";
+
+const { id } = Astro.params;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+if (!id || !UUID_PATTERN.test(id)) {
+  notFound = "set";
+} else if (!supabase) {
+  loadError = "Baza danych nie jest skonfigurowana.";
+} else {
+  const setResult = await getWordSet(supabase, id);
+  if (setResult.error) {
+    loadError = "Nie udało się wczytać zestawu. Odśwież stronę.";
+  } else if (!setResult.data) {
+    // Someone else's set looks exactly like a missing one; an answer to it never reaches the database.
+    notFound = "set";
+  } else {
+    set = setResult.data;
+
+    if (Astro.request.method === "POST") {
+      let form: FormData | null = null;
+      try {
+        form = await Astro.request.formData();
+      } catch {
+        formError = ANSWER_REQUIRED;
+      }
+
+      if (form) {
+        const parsed = answerSchema.safeParse({
+          word_id: form.get("word_id"),
+          answer: form.get("answer"),
+          answer_count: form.get("answer_count"),
+        });
+
+        if (!parsed.success) {
+          formError = parsed.error.issues[0]?.message ?? ANSWER_REQUIRED;
+        } else {
+          givenAnswer = parsed.data.answer;
+          const result = await answerWord(supabase, {
+            setId: set.id,
+            wordId: parsed.data.word_id,
+            answer: parsed.data.answer,
+            answerCount: parsed.data.answer_count,
+          });
+          if (result.notFound) {
+            notFound = "word";
+          } else if (result.error || !result.data) {
+            formError = "Nie udało się zapisać odpowiedzi. Spróbuj ponownie.";
+          } else {
+            verdict = result.data;
+          }
+        }
+      }
+    }
+
+    // Without a verdict the page asks the next question (after an invalid answer: the same one again).
+    if (!verdict && !notFound) {
+      const nextResult = await getSessionNext(supabase, set.id);
+      if (nextResult.error || !nextResult.data) {
+        loadError = "Nie udało się wczytać sesji. Odśwież stronę.";
+      } else {
+        next = nextResult.data;
+        if (!next.word_id) {
+          const wordsResult = await hasWords(supabase, set.id);
+          if (wordsResult.error) {
+            loadError = "Nie udało się wczytać sesji. Odśwież stronę.";
+          }
+          setHasWords = wordsResult.data;
+        }
+      }
+    }
+  }
+}
+
+if (notFound) {
+  Astro.response.status = 404;
+} else if (loadError) {
+  Astro.response.status = 500;
+}
+
+/** Today in Poland as YYYY-MM-DD, the same day boundary the database uses. */
+const todayInWarsaw = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(new Date());
+
+/** A date without time from the database (YYYY-MM-DD) in Polish, read as UTC so it never shifts by a day. */
+function formatDueDate(dueOn: string): string {
+  const date = new Date(`${dueOn}T00:00:00Z`);
+  const label = date.toLocaleDateString("pl-PL", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+  const days = Math.round((date.getTime() - new Date(`${todayInWarsaw}T00:00:00Z`).getTime()) / 86_400_000);
+  return days === 1 ? `${label} (jutro)` : label;
+}
+
+const setHref = set ? `/sets/${set.id}` : "/sets";
+const sessionHref = set ? `/sets/${set.id}/session` : "/sets";
+const title = set ? `Sesja: ${set.name} — Wortweg` : "Nie znaleziono — Wortweg";
+const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300";
+const linkClass =
+  "text-purple-300 transition-colors hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none";
+const primaryButtonClass =
+  "inline-block rounded-lg bg-purple-600 px-4 py-2 text-center font-medium text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none";
+---
+
+<Layout title={title} lang="pl">
+  <div class="bg-cosmic min-h-screen p-4 sm:p-8">
+    <Topbar />
+
+    <main class="mx-auto w-full max-w-xl rounded-2xl border border-white/10 bg-white/10 p-6 text-white backdrop-blur-xl sm:p-8">
+      <a href={setHref} class:list={cn(linkClass, "mb-4 inline-block text-sm")}>
+        {set ? "← Zestaw" : "← Wszystkie zestawy"}
+      </a>
+
+      {notFound === "set" ? (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">Nie znaleziono zestawu.</h1>
+          <p class="text-sm text-blue-100/70">
+            Zestaw nie istnieje albo nie masz do niego dostępu.{" "}
+            <a href="/sets" class:list={linkClass}>
+              Wróć do listy zestawów
+            </a>
+            .
+          </p>
+        </>
+      ) : notFound === "word" ? (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">Nie znaleziono słówka.</h1>
+          <p class="text-sm text-blue-100/70">
+            Słówko nie istnieje albo nie należy do tego zestawu.{" "}
+            <a href={sessionHref} class:list={linkClass}>
+              Wróć do sesji
+            </a>
+            .
+          </p>
+        </>
+      ) : !set || loadError ? (
+        <p role="alert" class:list={alertClass}>
+          {loadError}
+        </p>
+      ) : (
+        <>
+          <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold break-words text-transparent">
+            {set.name}
+          </h1>
+
+          {verdict ? (
+            verdict.applied ? (
+              <section role="status" aria-labelledby="verdict-heading" class="mb-6 space-y-2">
+                <h2
+                  id="verdict-heading"
+                  class:list={cn("text-xl font-semibold", verdict.correct ? "text-green-300" : "text-red-300")}
+                >
+                  {verdict.correct ? "Poprawnie" : "Błąd"}
+                </h2>
+                <p class="text-sm break-words">
+                  <span class="text-blue-100/70">Twoja odpowiedź:</span> <span lang="de">{givenAnswer}</span>
+                </p>
+                <p class="text-sm break-words">
+                  <span class="text-blue-100/70">Poprawna forma:</span> <span lang="de">{verdict.expected}</span>
+                </p>
+                {verdict.due_on && (
+                  <p class="text-sm">
+                    <span class="text-blue-100/70">Następna powtórka:</span> {formatDueDate(verdict.due_on)}
+                  </p>
+                )}
+              </section>
+            ) : (
+              <p role="status" class="mb-6 text-sm">
+                Ta odpowiedź została już zapisana.
+              </p>
+            )
+          ) : next?.word_id ? (
+            <>
+              <p class="mb-4 text-sm text-blue-100/70">
+                Do powtórki dziś: {next.due_count} · Nowe: {next.new_count}
+              </p>
+              <form method="POST" class="mb-6">
+                <p class="mb-1 text-sm text-blue-100/80">Jak to jest po niemiecku?</p>
+                <p class="mb-4 text-2xl font-semibold break-words">{next.polish}</p>
+                <input type="hidden" name="word_id" value={next.word_id} />
+                <input type="hidden" name="answer_count" value={next.answer_count ?? 0} />
+                <label for="answer" class="mb-1 block text-sm text-blue-100/80">
+                  Twoja odpowiedź
+                </label>
+                <input
+                  id="answer"
+                  name="answer"
+                  type="text"
+                  lang="de"
+                  required
+                  maxlength={MAX_ANSWER_LENGTH}
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby={formError ? "answer-error" : undefined}
+                  class="mb-3 w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white placeholder-white/40 transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+                <button type="submit" class:list={primaryButtonClass}>
+                  Sprawdź
+                </button>
+              </form>
+            </>
+          ) : setHasWords ? (
+            <section class="mb-6 space-y-2" aria-labelledby="done-heading">
+              <h2 id="done-heading" class="text-xl font-semibold">
+                Na dziś koniec.
+              </h2>
+              <p class="text-sm text-blue-100/70">
+                Kolejne powtórki pojawią się w dniu swojego terminu.{" "}
+                <a href={setHref} class:list={linkClass}>
+                  Wróć do zestawu
+                </a>
+                .
+              </p>
+            </section>
+          ) : (
+            <p class="mb-6 text-sm text-blue-100/70">
+              Ten zestaw nie ma jeszcze słówek.{" "}
+              <a href={setHref} class:list={linkClass}>
+                Dodaj słówka
+              </a>
+              .
+            </p>
+          )}
+
+          {formError && (
+            <p id="answer-error" role="alert" class:list={cn(alertClass, "mb-6")}>
+              {formError}
+            </p>
+          )}
+
+          {verdict && (
+            <a href={sessionHref} class:list={primaryButtonClass}>
+              Dalej
+            </a>
+          )}
+        </>
+      )}
+    </main>
+  </div>
+</Layout>

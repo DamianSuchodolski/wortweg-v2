@@ -51,6 +51,18 @@ export async function listWords(supabase: Client, setId: string): Promise<{ data
   }
 }
 
+/** Whether a set has any word: tells an empty set apart from a finished session. */
+export async function hasWords(supabase: Client, setId: string): Promise<{ data: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("words").select("id").eq("set_id", setId).limit(1);
+
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error("words: check failed", error);
+    return { data: false, error: error.message };
+  }
+  return { data: data.length > 0, error: null };
+}
+
 /** Normalised pairs already in a set (generated column pair_key), for marking duplicates in the preview. */
 export async function listPairKeys(
   supabase: Client,
