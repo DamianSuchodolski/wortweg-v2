@@ -15,7 +15,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = null;
   }
 
-  if (PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route))) {
+  // Match the route itself or anything below it, so "/sets" does not also catch e.g. "/settings".
+  const { pathname } = context.url;
+  if (PROTECTED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
     if (!context.locals.user) {
       return context.redirect("/auth/signin");
     }

@@ -14,6 +14,9 @@ export async function listWordSets(supabase: Client): Promise<{ data: WordSet[];
     .order("created_at", { ascending: false });
 
   if (error) {
+    // The learner sees a generic message; the real cause must reach Workers Logs.
+    // eslint-disable-next-line no-console
+    console.error("word_sets: list failed", error);
     return { data: [], error: error.message };
   }
   return { data, error: null };
@@ -21,5 +24,10 @@ export async function listWordSets(supabase: Client): Promise<{ data: WordSet[];
 
 export async function createWordSet(supabase: Client, name: string): Promise<{ error: string | null }> {
   const { error } = await supabase.from("word_sets").insert({ name });
-  return { error: error ? error.message : null };
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error("word_sets: create failed", error);
+    return { error: error.message };
+  }
+  return { error: null };
 }

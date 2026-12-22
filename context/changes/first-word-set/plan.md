@@ -71,6 +71,7 @@ Tabela zestawów z regułami dostępu działa na lokalnej bazie, a klient Supaba
 **Intent**: Dodać tabelę zestawów słówek należących do ucznia i zamknąć ją regułami dostępu tak, by uczeń czytał i dodawał tylko własne zestawy.
 
 **Contract**: Tabela `public.word_sets`:
+
 - `id uuid` — klucz główny, domyślnie `gen_random_uuid()`
 - `user_id uuid not null` — domyślnie `auth.uid()`, klucz obcy do `auth.users(id)` z `on delete cascade`
 - `name text not null` — ograniczenie: długość po `btrim` od 1 do 100 znaków
@@ -202,6 +203,7 @@ Test dymny pilnuje tworzenia zestawu i tego, że drugie konto go nie widzi; READ
 **Intent**: Dodać do przepływu kroki dla zestawów i drugiego konta, żeby reguły dostępu miały stałą ochronę w CI.
 
 **Contract**: `request()` zwraca także treść odpowiedzi; oczekiwania kroku mogą zawierać „treść zawiera” i „treść nie zawiera”. Nowe kroki, przy zachowaniu obecnych:
+
 - niezalogowany: `GET /sets` → 302 na `/auth/signin`; `POST /api/sets` → 302 na `/auth/signin`
 - konto A: `POST /api/sets` z unikalną nazwą → 302 na `/sets`; `GET /sets` → 200 i treść zawiera nazwę; `POST /api/sets` z pustą nazwą → 302 na `/sets?error=`
 - konto B (rejestracja i logowanie po wylogowaniu A): `POST /api/sets` z własną unikalną nazwą → 302 na `/sets`; `GET /sets` → 200, treść zawiera nazwę zestawu konta B i nie zawiera nazwy zestawu konta A
@@ -339,17 +341,17 @@ Strona wykonuje jedno zapytanie po indeksie; przy tej skali bez dodatkowych dzia
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
-- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke` przy działającym `npm run dev`
+- [x] 2.1 Lint przechodzi: `npm run lint` — a538c62
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — a538c62
+- [x] 2.3 Build przechodzi: `npm run build` — a538c62
+- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke` przy działającym `npm run dev` — a538c62
 
 #### Manual
 
-- [x] 2.5 Po zalogowaniu na `/sets` utworzenie zestawu pokazuje go na górze listy
-- [x] 2.6 Pusta nazwa i nazwa dłuższa niż 100 znaków dają polski komunikat błędu na `/sets`, a zestaw nie powstaje
-- [x] 2.7 Konto bez zestawów widzi tekst pustego stanu
-- [x] 2.8 Strona jest czytelna i używalna przy szerokości telefonu
+- [x] 2.5 Po zalogowaniu na `/sets` utworzenie zestawu pokazuje go na górze listy — a538c62
+- [x] 2.6 Pusta nazwa i nazwa dłuższa niż 100 znaków dają polski komunikat błędu na `/sets`, a zestaw nie powstaje — a538c62
+- [x] 2.7 Konto bez zestawów widzi tekst pustego stanu — a538c62
+- [x] 2.8 Strona jest czytelna i używalna przy szerokości telefonu — a538c62
 
 ### Phase 3: Test izolacji i dokumentacja
 

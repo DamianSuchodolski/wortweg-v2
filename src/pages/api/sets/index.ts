@@ -23,7 +23,13 @@ export const POST: APIRoute = async (context) => {
     return context.redirect("/auth/signin");
   }
 
-  const form = await context.request.formData();
+  let form: FormData;
+  try {
+    form = await context.request.formData();
+  } catch {
+    // Not a form submission (e.g. a JSON body): answer like any other invalid input instead of a 500.
+    return context.redirect(backWithError(NAME_REQUIRED));
+  }
   const parsed = createSetSchema.safeParse({ name: form.get("name") });
   if (!parsed.success) {
     return context.redirect(backWithError(parsed.error.issues[0]?.message ?? NAME_REQUIRED));
