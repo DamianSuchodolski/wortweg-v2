@@ -1,10 +1,10 @@
 ---
 change_id: paste-word-list
 title: Wklejenie listy słówek do zestawu z podglądem wierszy
-status: impl_reviewed
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T20:50:23Z
 ---
 
 ## Notes
