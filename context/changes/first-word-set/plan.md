@@ -357,13 +357,13 @@ Strona wykonuje jedno zapytanie po indeksie; przy tej skali bez dodatkowych dzia
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, potem `npm run smoke`
-- [ ] 3.2 Lint przechodzi: `npm run lint`
-- [ ] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, potem `npm run smoke`
+- [x] 3.2 Lint przechodzi: `npm run lint`
+- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 3.4 Po tymczasowym wyłączeniu RLS na lokalnej tabeli krok „konto B nie widzi zestawu” kończy się niepowodzeniem, a po przywróceniu RLS przechodzi
+- [x] 3.4 Po tymczasowym wyłączeniu RLS na lokalnej tabeli krok „konto B nie widzi zestawu” kończy się niepowodzeniem, a po przywróceniu RLS przechodzi
 
 ### Phase 4: Wydanie
 
