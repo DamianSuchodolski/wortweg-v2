@@ -1,10 +1,10 @@
 ---
 change_id: first-review-session
 title: Pierwsza sesja powtórek na zestawie z terminami SM-2
-status: impl_reviewed
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T22:41:58Z
 ---
 
 ## Notes
