@@ -1,8 +1,15 @@
-# 10x Astro Starter
+# Wortweg
 
-![](./public/template.png)
+Trener słownictwa niemieckiego: uczeń wkleja własną listę słówek, powtarza je w sesjach (SM-2) i widzi postęp „start” → „teraz”.
+Projekt kursowy 10xDevs (certyfikat 10xBuilder).
 
-A modern, opinionated starter template for building fast, accessible web applications.
+- Produkcja: https://wortweg-v2.wortweg.workers.dev
+- Wymagania: [`context/foundation/prd.md`](context/foundation/prd.md)
+- Stack i wdrożenie: [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md), [`context/foundation/infrastructure.md`](context/foundation/infrastructure.md), [`context/deployment/deploy-plan.md`](context/deployment/deploy-plan.md)
+
+Push do `main` wdraża produkcję przez Cloudflare Workers Builds; pull requesty sprawdza GitHub Actions (lint, `astro check`, build, smoke test).
+
+Szkielet pochodzi z 10x Astro Startera — opis poniżej.
 
 ## Tech Stack
 
