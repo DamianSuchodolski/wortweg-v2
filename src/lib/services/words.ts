@@ -4,6 +4,9 @@ import type { RecognizedLine, Word, WordSet } from "@/types";
 
 type Client = SupabaseClient<Database>;
 
+/** PostgREST returns at most max_rows (1000) rows per request, silently; larger sets are read in pages. */
+const PAGE_SIZE = 1000;
+
 // Like word-sets.ts, no function here passes or filters by user_id on purpose: the database sets the
 // owner (column default auth.uid()) and row level security decides which sets and words a learner can
 // see or add to. Keep it that way: scripts/smoke.mjs checks isolation through the /sets/<id> page, so a
@@ -27,19 +30,25 @@ export async function getWordSet(
 
 /** Words of a set in paste order: one paste shares created_at, so position orders lines within it. */
 export async function listWords(supabase: Client, setId: string): Promise<{ data: Word[]; error: string | null }> {
-  const { data, error } = await supabase
-    .from("words")
-    .select("id, german, polish")
-    .eq("set_id", setId)
-    .order("created_at", { ascending: true })
-    .order("position", { ascending: true });
+  const words: Word[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("words")
+      .select("id, german, polish")
+      .eq("set_id", setId)
+      .order("created_at", { ascending: true })
+      .order("position", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    // eslint-disable-next-line no-console
-    console.error("words: list failed", error);
-    return { data: [], error: error.message };
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.error("words: list failed", error);
+      return { data: [], error: error.message };
+    }
+    words.push(...data);
+    if (data.length < PAGE_SIZE) return { data: words, error: null };
   }
-  return { data, error: null };
 }
 
 /** Normalised pairs already in a set (generated column pair_key), for marking duplicates in the preview. */
@@ -47,14 +56,25 @@ export async function listPairKeys(
   supabase: Client,
   setId: string,
 ): Promise<{ data: Set<string>; error: string | null }> {
-  const { data, error } = await supabase.from("words").select("pair_key").eq("set_id", setId);
+  const keys = new Set<string>();
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("words")
+      .select("pair_key")
+      .eq("set_id", setId)
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    // eslint-disable-next-line no-console
-    console.error("words: list pair keys failed", error);
-    return { data: new Set(), error: error.message };
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.error("words: list pair keys failed", error);
+      return { data: new Set(), error: error.message };
+    }
+    for (const row of data) {
+      if (row.pair_key !== null) keys.add(row.pair_key);
+    }
+    if (data.length < PAGE_SIZE) return { data: keys, error: null };
   }
-  return { data: new Set(data.flatMap((row) => (row.pair_key === null ? [] : [row.pair_key]))), error: null };
 }
 
 /**

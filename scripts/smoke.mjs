@@ -78,7 +78,7 @@ async function saveTwiceAtOnce() {
 
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
 // "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
-// `count: [text, n]` requires the text to occur exactly n times in the body.
+// `count: [[text, n], ...]` requires each text to occur exactly n times in the body.
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -118,7 +118,8 @@ const steps = [
   [
     "account A sees the saved words",
     () => request(`/sets/${setIdA}`),
-    { status: 200, includes: ["der Hund", "die Katze"] },
+    // The text field's placeholder also contains these words, so only the word list markup proves they were saved.
+    { status: 200, includes: ['<span lang="de">der Hund</span>', '<span lang="de">die Katze</span>'] },
   ],
   [
     "saving the same list again adds nothing",

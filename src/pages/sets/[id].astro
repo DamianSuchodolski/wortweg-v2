@@ -26,7 +26,7 @@ const pasteSchema = z.object({
   intent: z.enum(["preview", "save"], { error: "Nieznana akcja formularza. Odśwież stronę." }),
   text: z
     .string({ error: TEXT_REQUIRED })
-    .max(MAX_TEXT_LENGTH, "Lista może mieć najwyżej 50 000 znaków.")
+    .max(MAX_TEXT_LENGTH, `Lista może mieć najwyżej ${MAX_TEXT_LENGTH.toLocaleString("pl-PL")} znaków.`)
     .refine((value) => value.trim() !== "", TEXT_REQUIRED),
 });
 
@@ -150,6 +150,9 @@ if (!id || !UUID_PATTERN.test(id)) {
 
 if (notFound) {
   Astro.response.status = 404;
+} else if (loadError) {
+  // A failed read is a server error, visible to monitoring and to the smoke test, not a normal page.
+  Astro.response.status = 500;
 }
 
 const title = set ? `${set.name} — Wortweg` : "Nie znaleziono zestawu — Wortweg";
@@ -203,7 +206,6 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
               name="text"
               rows="8"
               required
-              maxlength={MAX_TEXT_LENGTH}
               aria-describedby="text-hint"
               placeholder={"der Hund ; pies\ndie Katze ; kot"}
               class="mb-3 w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 font-mono text-sm text-white placeholder-white/40 transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none"
