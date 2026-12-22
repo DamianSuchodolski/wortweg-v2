@@ -362,31 +362,31 @@ Zapis to jedno zapytanie `insert` z maksymalnie 200 wierszami; podgląd to jedno
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
-- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 6f4704c
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — 6f4704c
+- [x] 2.3 Build przechodzi: `npm run build` — 6f4704c
+- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke` — 6f4704c
 
 #### Manual
 
-- [x] 2.5 Klik w zestaw na `/sets` otwiera `/sets/<id>` z pustym stanem
-- [x] 2.6 Podgląd pokazuje każdy niepusty wiersz z właściwym statusem i powodem
-- [x] 2.7 Zapis dodaje rozpoznane słówka w kolejności z listy, a w polu zostają tylko wiersze odrzucone za format (bez duplikatów)
-- [x] 2.8 Ponowny zapis tej samej listy pokazuje „Zapisane słówka: 0” i wiersze „już jest w zestawie”
-- [x] 2.9 Lista ponad 200 wierszy daje komunikat o limicie i nic nie zapisuje
-- [x] 2.10 Strona jest czytelna i używalna przy szerokości telefonu
+- [x] 2.5 Klik w zestaw na `/sets` otwiera `/sets/<id>` z pustym stanem — 6f4704c
+- [x] 2.6 Podgląd pokazuje każdy niepusty wiersz z właściwym statusem i powodem — 6f4704c
+- [x] 2.7 Zapis dodaje rozpoznane słówka w kolejności z listy, a w polu zostają tylko wiersze odrzucone za format (bez duplikatów) — 6f4704c
+- [x] 2.8 Ponowny zapis tej samej listy pokazuje „Zapisane słówka: 0” i wiersze „już jest w zestawie” — 6f4704c
+- [x] 2.9 Lista ponad 200 wierszy daje komunikat o limicie i nic nie zapisuje — 6f4704c
+- [x] 2.10 Strona jest czytelna i używalna przy szerokości telefonu — 6f4704c
 
 ### Phase 3: Test dymny i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Lint przechodzi: `npm run lint`
-- [ ] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Lint przechodzi: `npm run lint`
+- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 3.4 Po teście dymnym zestaw konta A ma w lokalnej bazie dokładnie 4 słówka
+- [x] 3.4 Po teście dymnym zestaw konta A ma w lokalnej bazie dokładnie 4 słówka
 
 ### Phase 4: Wydanie
 
