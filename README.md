@@ -147,13 +147,14 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 ### Auth routes
 
-| Route                 | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                             |
-| `/auth/signup`        | Email/password sign-up form                                             |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                     |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated) |
-| `/sets`               | The learner's word sets: create a set, list own sets (protected)        |
+| Route                 | Description                                                              |
+| --------------------- | ------------------------------------------------------------------------ |
+| `/auth/signin`        | Email/password sign-in form                                              |
+| `/auth/signup`        | Email/password sign-up form                                              |
+| `/auth/confirm-email` | Post-signup "check your inbox" page                                      |
+| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)  |
+| `/sets`               | The learner's word sets: create a set, list own sets (protected)         |
+| `/sets/[id]`          | One set: its words, paste a list with a row preview and save (protected) |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 
@@ -177,7 +178,7 @@ Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts and checks that neither account sees the other's set. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once) and checks that neither account can see or add to the other's set. Run it against the dev server or the production preview after dependency upgrades:
 
 ```bash
 npm run dev            # or: npm run build && npm run preview

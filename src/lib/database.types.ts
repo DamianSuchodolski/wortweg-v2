@@ -37,6 +37,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"words": {
+                  Row: {
+                    "created_at": string,"german": string,"id": string,"pair_key": string | null,"polish": string,"position": number,"set_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"german": string,"id"?: string,"pair_key"?: never,"polish": string,"position": number,"set_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"german"?: string,"id"?: string,"pair_key"?: never,"polish"?: string,"position"?: number,"set_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "words_set_id_fkey"
+      columns: ["set_id"]
+isOneToOne: false
+      referencedRelation: "word_sets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {

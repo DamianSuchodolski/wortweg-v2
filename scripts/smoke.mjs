@@ -46,20 +46,96 @@ const signUp = (account) => request("/api/auth/signup", { method: "POST", form: 
 const signIn = (account, pass = password) =>
   request("/api/auth/signin", { method: "POST", form: { email: account.email, password: pass } });
 const createSet = (name) => request("/api/sets", { method: "POST", form: { name } });
+const pasteWords = (setId, intent, text) => request(`/sets/${setId}`, { method: "POST", form: { intent, text } });
+
+// Steps run in order but do not pass values to each other: the id of account A's set is read from its /sets page
+// and kept here. The pattern requires a UUID because the top bar also links to "/sets".
+let setIdA = "";
+const SET_LINK = /href="\/sets\/([0-9a-f-]{36})"/;
+const missingSetId = "00000000-0000-4000-8000-000000000000";
+const pastedList = [
+  "der Hund ; pies",
+  "",
+  "die Katze ; kot",
+  "ohne Semikolon",
+  "der See ; jezioro ; die See",
+  "Der  Hund ; Pies",
+].join("\n");
+const raceList = "das Fenster ; okno\nder Tisch ; stół";
+
+async function readSetIdA() {
+  const response = await request("/sets");
+  setIdA = SET_LINK.exec(response.body)?.[1] ?? "";
+  return response;
+}
+
+// Two saves of the same new list at the same moment, then the set page: only the unique index can stop the second
+// save from storing the pair again, because neither request sees the other's rows.
+async function saveTwiceAtOnce() {
+  await Promise.all([pasteWords(setIdA, "save", raceList), pasteWords(setIdA, "save", raceList)]);
+  return request(`/sets/${setIdA}`);
+}
 
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
-// "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body.
+// "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
+// `count: [text, n]` requires the text to occur exactly n times in the body.
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   ["sets redirects anonymous user", () => request("/sets"), { status: 302, location: "/auth/signin" }],
   ["create set rejects anonymous user", () => createSet("anonymous"), { status: 302, location: "/auth/signin" }],
+  [
+    "set page redirects anonymous user",
+    () => request(`/sets/${missingSetId}`),
+    { status: 302, location: "/auth/signin" },
+  ],
   ["signup creates account A", () => signUp(accountA), { status: 302, location: "/auth/confirm-email" }],
   ["signin rejects wrong password", () => signIn(accountA, "wrong"), { status: 302, location: "/auth/signin?error=" }],
   ["signin accepts correct password", () => signIn(accountA), { status: 302, locationIs: "/" }],
   ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
   ["account A creates a set", () => createSet(accountA.setName), { status: 302, locationIs: "/sets" }],
-  ["account A sees its set", () => request("/sets"), { status: 200, includes: [accountA.setName] }],
+  ["account A sees its set", readSetIdA, { status: 200, includes: [accountA.setName, `href="/sets/`] }],
+  [
+    "account A previews a pasted list",
+    () => pasteWords(setIdA, "preview", pastedList),
+    {
+      status: 200,
+      includes: [
+        "der Hund",
+        "die Katze",
+        "brak średnika",
+        "za dużo średników",
+        "powtórzone na liście",
+        "Zapisz rozpoznane (2)",
+      ],
+    },
+  ],
+  [
+    "account A saves the list",
+    () => pasteWords(setIdA, "save", pastedList),
+    { status: 200, includes: ["Zapisane słówka: 2"] },
+  ],
+  [
+    "account A sees the saved words",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: ["der Hund", "die Katze"] },
+  ],
+  [
+    "saving the same list again adds nothing",
+    () => pasteWords(setIdA, "save", pastedList),
+    { status: 200, includes: ["Zapisane słówka: 0", "już jest w zestawie"] },
+  ],
+  [
+    "two simultaneous saves store each word once",
+    saveTwiceAtOnce,
+    {
+      status: 200,
+      count: [
+        ["das Fenster", 1],
+        ["der Tisch", 1],
+      ],
+    },
+  ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -71,6 +147,16 @@ const steps = [
     "account B sees only its own set",
     () => request("/sets"),
     { status: 200, includes: [accountB.setName], excludes: [accountA.setName] },
+  ],
+  [
+    "account B cannot open the set of account A",
+    () => request(`/sets/${setIdA}`),
+    { status: 404, excludes: ["der Hund"] },
+  ],
+  [
+    "account B cannot add words to the set of account A",
+    () => pasteWords(setIdA, "save", "das Auto ; samochód"),
+    { status: 404, excludes: ["Zapisane słówka"] },
   ],
   ["signout clears session of account B", () => request("/api/auth/signout", { method: "POST" }), { status: 302 }],
 ];
@@ -89,6 +175,10 @@ function check(actual, expected) {
   }
   for (const text of expected.excludes ?? []) {
     if (actual.body.includes(text)) problems.push(`body without "${text}"`);
+  }
+  for (const [text, times] of expected.count ?? []) {
+    const found = actual.body.split(text).length - 1;
+    if (found !== times) problems.push(`"${text}" exactly ${times} time(s), found ${found}`);
   }
   return problems;
 }

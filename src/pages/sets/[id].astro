@@ -1,0 +1,347 @@
+---
+import { z } from "zod";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import {
+  MAX_LINES,
+  MAX_SIDE_LENGTH,
+  MAX_TEXT_LENGTH,
+  isFormatRejection,
+  pairKey,
+  parseWordList,
+  splitLines,
+} from "@/lib/services/word-list";
+import { addWords, getWordSet, listPairKeys, listWords } from "@/lib/services/words";
+import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import type { RecognizedLine, RejectedLine, Word, WordSet } from "@/types";
+
+// The page handles its own POST instead of an endpoint in src/pages/api/: after saving, the rejected
+// lines must go back into the text field, and a redirect would lose them. Astro's checkOrigin guards
+// page POSTs against foreign origins.
+
+const TEXT_REQUIRED = "Wklej listę słówek.";
+
+const pasteSchema = z.object({
+  intent: z.enum(["preview", "save"], { error: "Nieznana akcja formularza. Odśwież stronę." }),
+  text: z
+    .string({ error: TEXT_REQUIRED })
+    .max(MAX_TEXT_LENGTH, "Lista może mieć najwyżej 50 000 znaków.")
+    .refine((value) => value.trim() !== "", TEXT_REQUIRED),
+});
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type PreviewRow = { kind: "recognized"; line: RecognizedLine } | { kind: "rejected"; line: RejectedLine };
+
+let set: WordSet | null = null;
+let notFound = false;
+let loadError: string | null = null;
+let formError: string | null = null;
+let words: Word[] = [];
+let text = "";
+let mode: "view" | "preview" | "saved" = "view";
+let previewRows: PreviewRow[] = [];
+let recognizedCount = 0;
+let savedCount = 0;
+let reportRejected: RejectedLine[] = [];
+
+const byLineNumber = (a: { lineNumber: number }, b: { lineNumber: number }) => a.lineNumber - b.lineNumber;
+
+const { id } = Astro.params;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+if (!id || !UUID_PATTERN.test(id)) {
+  notFound = true;
+} else if (!supabase) {
+  loadError = "Baza danych nie jest skonfigurowana.";
+} else {
+  const setResult = await getWordSet(supabase, id);
+  if (setResult.error) {
+    loadError = "Nie udało się wczytać zestawu. Odśwież stronę.";
+  } else if (!setResult.data) {
+    // Someone else's set looks exactly like a missing one; a POST to it never reaches the database.
+    notFound = true;
+  } else {
+    set = setResult.data;
+
+    if (Astro.request.method === "POST") {
+      let form: FormData | null = null;
+      try {
+        form = await Astro.request.formData();
+      } catch {
+        // Not a form submission (e.g. a JSON body): answer like any other invalid input instead of a 500.
+        formError = TEXT_REQUIRED;
+      }
+
+      if (form) {
+        const rawText = form.get("text");
+        text = typeof rawText === "string" ? rawText : "";
+        const parsed = pasteSchema.safeParse({ intent: form.get("intent"), text: rawText });
+
+        if (!parsed.success) {
+          formError = parsed.error.issues[0]?.message ?? TEXT_REQUIRED;
+        } else {
+          const result = parseWordList(parsed.data.text);
+
+          if (result.tooManyLines) {
+            formError = `Wklej najwyżej ${MAX_LINES} wierszy naraz.`;
+          } else if (parsed.data.intent === "preview") {
+            const keys = await listPairKeys(supabase, set.id);
+            if (keys.error) {
+              formError = "Nie udało się sprawdzić zestawu. Spróbuj ponownie.";
+            } else {
+              const recognized: RecognizedLine[] = [];
+              const rejected: RejectedLine[] = [...result.rejected];
+              const lines = splitLines(parsed.data.text);
+              for (const line of result.recognized) {
+                if (keys.data.has(pairKey(line.german, line.polish))) {
+                  rejected.push({
+                    lineNumber: line.lineNumber,
+                    text: lines[line.lineNumber - 1],
+                    reason: "już jest w zestawie",
+                  });
+                } else {
+                  recognized.push(line);
+                }
+              }
+              recognizedCount = recognized.length;
+              previewRows = [
+                ...recognized.map((line): PreviewRow => ({ kind: "recognized", line })),
+                ...rejected.map((line): PreviewRow => ({ kind: "rejected", line })),
+              ].sort((a, b) => byLineNumber(a.line, b.line));
+              mode = "preview";
+            }
+          } else {
+            // Saving parses the text again; the database result, not the preview, decides what is a duplicate.
+            const added = await addWords(supabase, set.id, result.recognized);
+            if (added.error) {
+              formError = "Nie udało się zapisać słówek. Spróbuj ponownie.";
+            } else {
+              const lines = splitLines(parsed.data.text);
+              savedCount = added.inserted.length;
+              reportRejected = [
+                ...result.rejected,
+                ...added.skipped.map((line): RejectedLine => ({
+                  lineNumber: line.lineNumber,
+                  text: lines[line.lineNumber - 1],
+                  reason: "już jest w zestawie",
+                })),
+              ].sort(byLineNumber);
+              // Only lines that need correcting go back; duplicates are already in the set.
+              text = reportRejected
+                .filter((line) => isFormatRejection(line.reason))
+                .map((line) => line.text)
+                .join("\n");
+              mode = "saved";
+            }
+          }
+        }
+      }
+    }
+
+    const wordsResult = await listWords(supabase, set.id);
+    words = wordsResult.data;
+    if (wordsResult.error) {
+      loadError = "Nie udało się wczytać słówek. Odśwież stronę.";
+    }
+  }
+}
+
+if (notFound) {
+  Astro.response.status = 404;
+}
+
+const title = set ? `${set.name} — Wortweg` : "Nie znaleziono zestawu — Wortweg";
+const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300";
+---
+
+<Layout title={title} lang="pl">
+  <div class="bg-cosmic min-h-screen p-4 sm:p-8">
+    <Topbar />
+
+    <main class="mx-auto w-full max-w-xl rounded-2xl border border-white/10 bg-white/10 p-6 text-white backdrop-blur-xl sm:p-8">
+      <a
+        href="/sets"
+        class="mb-4 inline-block text-sm text-purple-300 transition-colors hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+      >
+        ← Wszystkie zestawy
+      </a>
+
+      {notFound ? (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">Nie znaleziono zestawu.</h1>
+          <p class="text-sm text-blue-100/70">
+            Zestaw nie istnieje albo nie masz do niego dostępu.{" "}
+            <a href="/sets" class="text-purple-300 hover:text-purple-100 hover:underline">
+              Wróć do listy zestawów
+            </a>
+            .
+          </p>
+        </>
+      ) : !set ? (
+        <p role="alert" class:list={alertClass}>
+          {loadError}
+        </p>
+      ) : (
+        <>
+          <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold break-words text-transparent">
+            {set.name}
+          </h1>
+
+          <form method="POST" class="mb-6">
+            <label for="text" class="mb-1 block text-sm text-blue-100/80">
+              Wklej listę słówek
+            </label>
+            <p id="text-hint" class="mb-2 text-xs text-blue-100/60">
+              Jedno słówko w wierszu: niemieckie ; polskie, np. der Hund ; pies. Najwyżej {MAX_LINES} wierszy, każda
+              strona do {MAX_SIDE_LENGTH} znaków.
+            </p>
+            {/* A textarea drops one leading newline, so one is added to keep a blank first line and line numbers. */}
+            <textarea
+              id="text"
+              name="text"
+              rows="8"
+              required
+              maxlength={MAX_TEXT_LENGTH}
+              aria-describedby="text-hint"
+              placeholder={"der Hund ; pies\ndie Katze ; kot"}
+              class="mb-3 w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 font-mono text-sm text-white placeholder-white/40 transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none"
+            >{`\n${text}`}</textarea>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="submit"
+                name="intent"
+                value="preview"
+                class="rounded-lg border border-purple-400/60 px-4 py-2 font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+              >
+                Pokaż podgląd
+              </button>
+              {mode === "preview" && recognizedCount > 0 && (
+                <button
+                  type="submit"
+                  name="intent"
+                  value="save"
+                  class="rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none"
+                >
+                  Zapisz rozpoznane ({recognizedCount})
+                </button>
+              )}
+            </div>
+          </form>
+
+          {formError && (
+            <p role="alert" class:list={cn(alertClass, "mb-6")}>
+              {formError}
+            </p>
+          )}
+
+          {mode === "preview" && (
+            <section class="mb-6" aria-labelledby="preview-heading">
+              <h2 id="preview-heading" class="mb-2 text-lg font-semibold">
+                Podgląd
+              </h2>
+              <p class="mb-3 text-sm text-blue-100/80">
+                Rozpoznane: {recognizedCount}, odrzucone: {previewRows.length - recognizedCount}
+              </p>
+              {previewRows.length > 0 && (
+                <div class="overflow-x-auto">
+                  <table class="w-full table-fixed border-collapse text-left text-sm">
+                    <thead class="text-xs text-blue-100/60">
+                      <tr>
+                        <th scope="col" class="w-10 py-1 pr-2 font-medium">
+                          Nr
+                        </th>
+                        <th scope="col" class="py-1 pr-2 font-medium">
+                          Niemieckie
+                        </th>
+                        <th scope="col" class="py-1 pr-2 font-medium">
+                          Polskie
+                        </th>
+                        <th scope="col" class="w-1/4 py-1 font-medium">
+                          Wynik
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewRows.map((row) => (
+                        <tr class="border-t border-white/10 align-top">
+                          <td class="py-2 pr-2 text-blue-100/60">{row.line.lineNumber}</td>
+                          {row.kind === "recognized" ? (
+                            <>
+                              <td class="py-2 pr-2 break-words" lang="de">
+                                {row.line.german}
+                              </td>
+                              <td class="py-2 pr-2 break-words">{row.line.polish}</td>
+                            </>
+                          ) : (
+                            <td colspan="2" class="py-2 pr-2 font-mono break-words text-white/70">
+                              {row.line.text}
+                            </td>
+                          )}
+                          <td
+                            class:list={cn(
+                              "py-2 break-words",
+                              row.kind === "recognized" ? "text-green-300" : "text-red-300",
+                            )}
+                          >
+                            {row.kind === "recognized" ? "rozpoznane" : row.line.reason}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {mode === "saved" && (
+            <section
+              class="mb-6 rounded-lg border border-white/10 bg-white/5 px-4 py-3"
+              aria-labelledby="saved-heading"
+            >
+              <h2 id="saved-heading" class="sr-only">
+                Wynik zapisu
+              </h2>
+              <p class="text-sm">Zapisane słówka: {savedCount}</p>
+              <p class="text-sm">Odrzucone wiersze: {reportRejected.length}</p>
+              {reportRejected.length > 0 && (
+                <ul class="mt-3 space-y-2 text-sm">
+                  {reportRejected.map((line) => (
+                    <li class="break-words">
+                      <span class="text-blue-100/60">Wiersz {line.lineNumber}:</span>{" "}
+                      <span class="font-mono text-white/70">{line.text}</span>{" "}
+                      <span class="text-red-300">— {line.reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          <section aria-labelledby="words-heading">
+            <h2 id="words-heading" class="mb-3 text-lg font-semibold">
+              Słówka ({words.length})
+            </h2>
+            {loadError ? (
+              <p role="alert" class:list={alertClass}>
+                {loadError}
+              </p>
+            ) : words.length === 0 ? (
+              <p class="text-sm text-blue-100/70">Ten zestaw nie ma jeszcze słówek.</p>
+            ) : (
+              <ol class="space-y-2">
+                {words.map((word) => (
+                  <li class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 break-words">
+                    <span lang="de">{word.german}</span> — {word.polish}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  </div>
+</Layout>
