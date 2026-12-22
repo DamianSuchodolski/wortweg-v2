@@ -192,7 +192,8 @@ const steps = [
   [
     "sending the same answer again changes nothing",
     () => answer(setIdA, "Der  Hund"),
-    { status: 200, includes: ["Ta odpowiedź została już zapisana."], excludes: ["Poprawnie"] },
+    // A repeat shows the verdict saved first; the database check below proves nothing was saved twice.
+    { status: 200, includes: ["Ta odpowiedź została już zapisana.", "Poprawnie"], excludes: ["Twoja odpowiedź:"] },
   ],
   ["the session moves on to the next word", readQuestion, { status: 200, includes: [">kot<", "Nowe: 3"] }],
   [

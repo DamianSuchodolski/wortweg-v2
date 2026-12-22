@@ -312,6 +312,21 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 - Poprzednia zmiana: `context/archive/2026-12-22-paste-word-list/` (wzorzec strony z własnym POST, test dymny, F3 w `reviews/impl-review.md`)
 - Strona zestawu: `src/pages/sets/[id].astro`; usługi: `src/lib/services/words.ts`
 
+## Odstępstwa od planu
+
+Zapisane po przeglądzie implementacji (`reviews/impl-review.md`):
+
+- **Blokada w `answer_word`.** Zamiast „insert … on conflict do nothing, potem select … for update” na `word_progress` funkcja blokuje wiersz słówka w `words` (`for no key update`). Wstawienie wiersza-zaślepki kolidowałoby z ograniczeniami `not null` i `answer_count >= 1`. Blokada słówka tak samo szereguje równoczesne odpowiedzi.
+- **Bez `autofocus`.** Reguła eslint `astro/jsx-a11y/no-autofocus` go zabrania. Uczeń dotyka pola przy każdym pytaniu.
+- **`hasWords()` w `words.ts`.** `session_next` zwraca 0/0 zarówno dla pustego zestawu, jak i dla skończonej sesji. Dodatkowe zapytanie (tylko gdy nie ma kolejnego słówka) rozróżnia „Ten zestaw nie ma jeszcze słówek.” od „Na dziś koniec.”.
+- **Górny pasek.** Długi e-mail się zawija (`min-w-0 break-all`). W Firefoksie przy 375 px przycisk „Sign out” wypychał stronę poza ekran.
+- **SM-2.** Odstęp liczony jest z łatwością już zaktualizowaną tą odpowiedzią (6 · 2.8 → 17). Część implementacji używa poprzedniej łatwości (6 · 2.7 → 16).
+- **Poprawki z przeglądu (migracja `20261222215720_harden_answer_word.sql`):**
+  - ponowne wysłanie (np. podwójne kliknięcie) pokazuje werdykt zapisanej odpowiedzi, a nie sam komunikat;
+  - odstęp jest ograniczony do 36500 dni, bo bez limitu po ~18 poprawnych odpowiedziach z rzędu przekraczał zakres `integer`;
+  - `answer_count` z formularza to od 1 do 9 cyfr, bez cichej zamiany pustej wartości na 0.
+- **Gwarancja „bez niemieckiej odpowiedzi przed odpowiedzią” dotyczy strony.** Uczeń i tak może odczytać własne `words` przez API.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
