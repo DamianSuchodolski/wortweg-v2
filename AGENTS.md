@@ -37,9 +37,10 @@ Wortweg is a German vocabulary trainer (spaced repetition on the learner's own w
 ## Environment & Deploy
 
 - Local setup (Node version, `.env` / `.dev.vars`, Supabase): @README.md. Never commit `.env` or `.dev.vars`.
-- Deploy with `npx wrangler deploy` (config: @wrangler.jsonc) only when the user asks.
+- Production deploys run in Cloudflare Workers Builds on every push to `main`; runtime secrets live in the Worker's settings, not in GitHub. Run `npx wrangler deploy` (config: @wrangler.jsonc) by hand only when the user asks.
+- Platform decision and operations (rollback, logs, risks): @context/foundation/infrastructure.md. The repo is on `@astrojs/cloudflare` 14 with wrangler 4; do not use commands from adapter 15 / `cf` CLI docs.
 
 ## Commits & CI
 
 - Conventional Commits prefix with a Polish description, e.g. `docs: wybór stosu technologicznego`.
-- CI (@.github/workflows/ci.yml) triggers on push and PR to `master`: `astro sync`, lint, `astro check`, build, plus the smoke job against `npm run preview`.
+- CI (@.github/workflows/ci.yml) triggers on push and PR to `main`: `astro sync`, lint, `astro check`, build, plus the smoke job against `npm run preview`.
