@@ -41,7 +41,7 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 | ID   | Change ID                   | Outcome (user can …)                                                                 | Prerequisites | PRD refs                               | Status   |
 | ---- | --------------------------- | ------------------------------------------------------------------------------------ | ------------- | -------------------------------------- | -------- |
-| S-01 | first-word-set              | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                 | ready    |
+| S-01 | first-word-set              | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                 | in-progress |
 | S-02 | paste-word-list             | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                         | proposed |
 | S-03 | first-review-session        | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014  | proposed |
 | S-04 | set-progress-start-now      | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                          | proposed |
@@ -89,7 +89,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Pierwszy wycinek z danymi ucznia: wprowadza pierwszą tabelę, reguły dostępu i drogę migracji z bazy lokalnej na produkcyjną (każdą migrację produkcyjną zatwierdza autor, a cofnięcie kodu nie cofa bazy). Stoi pierwszy, bo wszystkie pozostałe wycinki zapisują dane w zestawie.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-02: Wklejenie listy słówek z podglądem
 

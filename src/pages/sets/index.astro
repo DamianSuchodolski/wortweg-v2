@@ -1,0 +1,78 @@
+---
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { listWordSets } from "@/lib/services/word-sets";
+import { createClient } from "@/lib/supabase";
+import type { WordSet } from "@/types";
+
+const formError = Astro.url.searchParams.get("error");
+
+let sets: WordSet[] = [];
+let loadError: string | null = null;
+
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+if (!supabase) {
+  loadError = "Baza danych nie jest skonfigurowana.";
+} else {
+  const result = await listWordSets(supabase);
+  sets = result.data;
+  if (result.error) {
+    loadError = "Nie udało się wczytać zestawów. Odśwież stronę.";
+  }
+}
+---
+
+<Layout title="Zestawy — Wortweg" lang="pl">
+  <div class="bg-cosmic min-h-screen p-4 sm:p-8">
+    <Topbar />
+
+    <main class="mx-auto w-full max-w-xl rounded-2xl border border-white/10 bg-white/10 p-6 text-white backdrop-blur-xl sm:p-8">
+      <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
+        Twoje zestawy
+      </h1>
+
+      <form method="POST" action="/api/sets" class="mb-6">
+        <label for="name" class="mb-1 block text-sm text-blue-100/80">
+          Nazwa nowego zestawu
+        </label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            maxlength="100"
+            placeholder="np. Lektion 3"
+            class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white placeholder-white/40 transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="shrink-0 rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
+          >
+            Utwórz zestaw
+          </button>
+        </div>
+      </form>
+
+      {formError && (
+        <p role="alert" class="mb-6 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300">
+          {formError}
+        </p>
+      )}
+
+      {loadError ? (
+        <p role="alert" class="rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300">
+          {loadError}
+        </p>
+      ) : sets.length === 0 ? (
+        <p class="text-sm text-blue-100/70">Nie masz jeszcze żadnego zestawu. Utwórz pierwszy powyżej.</p>
+      ) : (
+        <ul class="space-y-2">
+          {sets.map((set) => (
+            <li class="rounded-lg border border-white/10 bg-white/5 px-4 py-3 break-words">{set.name}</li>
+          ))}
+        </ul>
+      )}
+    </main>
+  </div>
+</Layout>
