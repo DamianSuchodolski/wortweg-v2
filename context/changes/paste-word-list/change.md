@@ -1,7 +1,7 @@
 ---
 change_id: paste-word-list
 title: Wklejenie listy słówek do zestawu z podglądem wierszy
-status: implementing
+status: implemented
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null

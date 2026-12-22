@@ -380,23 +380,23 @@ Zapis to jedno zapytanie `insert` z maksymalnie 200 wierszami; podgląd to jedno
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Lint przechodzi: `npm run lint`
-- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — c61118d
+- [x] 3.2 Lint przechodzi: `npm run lint` — c61118d
+- [x] 3.3 Sprawdzanie typów przechodzi: `npx astro check` — c61118d
 
 #### Manual
 
-- [x] 3.4 Po teście dymnym zestaw konta A ma w lokalnej bazie dokładnie 4 słówka
+- [x] 3.4 Po teście dymnym zestaw konta A ma w lokalnej bazie dokładnie 4 słówka — c61118d
 
 ### Phase 4: Wydanie
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `create_words`, a `db push` kończy się bez błędu
-- [ ] 4.3 Test dymny przechodzi na produkcji
-- [ ] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
-- [ ] 4.5 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `create_words`, a `db push` kończy się bez błędu
+- [x] 4.3 Test dymny przechodzi na produkcji
+- [x] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
+- [x] 4.5 Konta testowe z przebiegu na produkcji są usunięte
