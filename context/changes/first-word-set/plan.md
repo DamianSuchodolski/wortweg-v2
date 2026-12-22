@@ -327,29 +327,29 @@ Strona wykonuje jedno zapytanie po indeksie; przy tej skali bez dodatkowych dzia
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Lint przechodzi: `npm run lint`
-- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 2bcea19
+- [x] 1.2 Lint przechodzi: `npm run lint` — 2bcea19
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check` — 2bcea19
 
 #### Manual
 
-- [x] 1.4 W lokalnym Studio tabela `word_sets` ma włączone RLS i dokładnie dwie polityki: `select` i `insert` dla `authenticated`
+- [x] 1.4 W lokalnym Studio tabela `word_sets` ma włączone RLS i dokładnie dwie polityki: `select` i `insert` dla `authenticated` — 2bcea19
 
 ### Phase 2: Tworzenie i lista zestawów
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
-- [ ] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke` przy działającym `npm run dev`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.4 Dotychczasowy test dymny nadal przechodzi: `npm run smoke` przy działającym `npm run dev`
 
 #### Manual
 
-- [ ] 2.5 Po zalogowaniu na `/sets` utworzenie zestawu pokazuje go na górze listy
-- [ ] 2.6 Pusta nazwa i nazwa dłuższa niż 100 znaków dają polski komunikat błędu na `/sets`, a zestaw nie powstaje
-- [ ] 2.7 Konto bez zestawów widzi tekst pustego stanu
-- [ ] 2.8 Strona jest czytelna i używalna przy szerokości telefonu
+- [x] 2.5 Po zalogowaniu na `/sets` utworzenie zestawu pokazuje go na górze listy
+- [x] 2.6 Pusta nazwa i nazwa dłuższa niż 100 znaków dają polski komunikat błędu na `/sets`, a zestaw nie powstaje
+- [x] 2.7 Konto bez zestawów widzi tekst pustego stanu
+- [x] 2.8 Strona jest czytelna i używalna przy szerokości telefonu
 
 ### Phase 3: Test izolacji i dokumentacja
 
