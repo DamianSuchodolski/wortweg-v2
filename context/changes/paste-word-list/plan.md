@@ -348,15 +348,15 @@ Zapis to jedno zapytanie `insert` z maksymalnie 200 wierszami; podgląd to jedno
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Lint przechodzi: `npm run lint`
-- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Lint przechodzi: `npm run lint`
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 1.4 Tabela `words` ma włączone RLS i dokładnie dwie polityki (`select`, `insert`) dla `authenticated`
-- [ ] 1.5 Zapytanie SQL jako użytkownik B nie widzi słówek zestawu A, a `insert` do zestawu A kończy się błędem RLS
-- [ ] 1.6 Dwa wstawienia tej samej pary różniącej się wielkością liter i spacjami kończą się naruszeniem unikalności
+- [x] 1.4 Tabela `words` ma włączone RLS i dokładnie dwie polityki (`select`, `insert`) dla `authenticated`
+- [x] 1.5 Zapytanie SQL jako użytkownik B nie widzi słówek zestawu A, a `insert` do zestawu A kończy się błędem RLS
+- [x] 1.6 Dwa wstawienia tej samej pary różniącej się wielkością liter i spacjami kończą się naruszeniem unikalności
 
 ### Phase 2: Strona zestawu: podgląd i zapis
 

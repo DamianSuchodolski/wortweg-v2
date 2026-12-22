@@ -2,3 +2,30 @@ import type { Database } from "@/lib/database.types";
 
 /** A learner's word set as shown in lists; ownership is enforced by row level security, not carried in the DTO. */
 export type WordSet = Pick<Database["public"]["Tables"]["word_sets"]["Row"], "id" | "name" | "created_at">;
+
+/** A word of a set as shown on the set page. */
+export type Word = Pick<Database["public"]["Tables"]["words"]["Row"], "id" | "german" | "polish">;
+
+/** A pasted line the parser accepted; values are trimmed with whitespace runs collapsed, case kept. */
+export interface RecognizedLine {
+  lineNumber: number;
+  german: string;
+  polish: string;
+}
+
+/** Why a pasted line was not saved; format reasons send the line back to the text field, duplicates do not. */
+export type RejectionReason =
+  | "brak średnika"
+  | "za dużo średników"
+  | "brak słówka niemieckiego"
+  | "brak tłumaczenia"
+  | "za długie (ponad 100 znaków)"
+  | "powtórzone na liście"
+  | "już jest w zestawie";
+
+/** A pasted line that was not saved, with its original text. */
+export interface RejectedLine {
+  lineNumber: number;
+  text: string;
+  reason: RejectionReason;
+}
