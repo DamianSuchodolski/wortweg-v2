@@ -1,6 +1,6 @@
 -- Grading, SM-2, repeated submissions and session order (roadmap S-03).
 begin;
-select plan(44);
+select plan(48);
 
 insert into auth.users (id, email)
 values ('11111111-1111-4111-8111-111111111111', 'review-a@example.com');
@@ -38,6 +38,7 @@ select is((select due_on from r1), (select d + 1 from today), 'first correct ans
 
 -- The same form sent again changes nothing.
 select is((select applied from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000011', 'der Hund', 0)), false, 'repeated submission is not applied');
+select is((select correct from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000011', 'der Hund', 0)), true, 'repeated submission shows the saved verdict');
 select is((select count(*) from public.word_answers where word_id = 'aaaaaaaa-0000-4000-8000-000000000011'), 1::bigint, 'repeated submission adds no log entry');
 select is((select answer_count from public.word_progress where word_id = 'aaaaaaaa-0000-4000-8000-000000000011'), 1, 'repeated submission keeps answer_count');
 
@@ -83,6 +84,13 @@ select is((select easiness from public.word_progress where word_id = 'aaaaaaaa-0
 select is((select wrong_count from public.word_progress where word_id = 'aaaaaaaa-0000-4000-8000-000000000014'), 5, 'every error is counted');
 select is((select count(*) from public.word_answers where word_id = 'aaaaaaaa-0000-4000-8000-000000000014'), 5::bigint, 'every answer is logged');
 
+-- The interval never grows past 36500 days (integer overflow otherwise).
+reset role;
+update public.word_progress set repetitions = 5, interval_days = 30000 where word_id = 'aaaaaaaa-0000-4000-8000-000000000014';
+set local role authenticated;
+select lives_ok($$select * from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000014', 'das Haus', 5)$$, 'answering a word with a very long interval');
+select is((select interval_days from public.word_progress where word_id = 'aaaaaaaa-0000-4000-8000-000000000014'), 36500, 'interval is capped at 36500 days');
+
 -- Invalid answers.
 select throws_ok($$select * from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000014', '   ', 5)$$, '22023', 'invalid answer', 'blank answer is rejected');
 select throws_ok($$select * from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000014', repeat('a', 201), 5)$$, '22023', 'invalid answer', 'answer over 200 characters is rejected');
@@ -106,6 +114,13 @@ select lives_ok($$select * from public.answer_word('aaaaaaaa-0000-4000-8000-0000
 select is((select word_id from public.session_next('aaaaaaaa-0000-4000-8000-000000000001')), 'aaaaaaaa-0000-4000-8000-000000000012'::uuid, 'then the next due review');
 select lives_ok($$select * from public.answer_word('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000012', 'die Straße', 1)$$, 'answering the second review');
 select is((select word_id from public.session_next('aaaaaaaa-0000-4000-8000-000000000001')), 'aaaaaaaa-0000-4000-8000-000000000015'::uuid, 'new words after the reviews');
+
+-- New words from an earlier paste come before a later paste, whatever their position.
+reset role;
+insert into public.words (id, set_id, user_id, german, polish, position, created_at)
+values ('aaaaaaaa-0000-4000-8000-000000000016', 'aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'der Baum', 'drzewo', 9, now() - interval '1 hour');
+set local role authenticated;
+select is((select word_id from public.session_next('aaaaaaaa-0000-4000-8000-000000000001')), 'aaaaaaaa-0000-4000-8000-000000000016'::uuid, 'earlier paste first among new words');
 
 select * from finish();
 rollback;

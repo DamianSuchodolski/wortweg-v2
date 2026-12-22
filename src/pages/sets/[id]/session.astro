@@ -14,6 +14,7 @@ import type { AnswerResult, SessionNext, WordSet } from "@/types";
 
 const MAX_ANSWER_LENGTH = 200;
 const ANSWER_REQUIRED = "Wpisz słówko po niemiecku.";
+const REFRESH = "Odśwież stronę i spróbuj ponownie.";
 
 const answerSchema = z.object({
   word_id: z.uuid({ error: "Nieznane słówko. Odśwież stronę." }),
@@ -22,7 +23,10 @@ const answerSchema = z.object({
     .trim()
     .min(1, ANSWER_REQUIRED)
     .max(MAX_ANSWER_LENGTH, `Odpowiedź może mieć najwyżej ${MAX_ANSWER_LENGTH} znaków.`),
-  answer_count: z.coerce.number({ error: "Odśwież stronę." }).int().min(0),
+  answer_count: z
+    .string({ error: REFRESH })
+    .regex(/^\d{1,9}$/, REFRESH)
+    .transform((value) => Number(value)),
 });
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -177,7 +181,7 @@ const primaryButtonClass =
           </h1>
 
           {verdict ? (
-            verdict.applied ? (
+            verdict.correct !== null ? (
               <section role="status" aria-labelledby="verdict-heading" class="mb-6 space-y-2">
                 <h2
                   id="verdict-heading"
@@ -185,9 +189,14 @@ const primaryButtonClass =
                 >
                   {verdict.correct ? "Poprawnie" : "Błąd"}
                 </h2>
-                <p class="text-sm break-words">
-                  <span class="text-blue-100/70">Twoja odpowiedź:</span> <span lang="de">{givenAnswer}</span>
-                </p>
+                {verdict.applied ? (
+                  <p class="text-sm break-words">
+                    <span class="text-blue-100/70">Twoja odpowiedź:</span> <span lang="de">{givenAnswer}</span>
+                  </p>
+                ) : (
+                  // A repeat (e.g. a double click) shows the verdict of the answer saved first.
+                  <p class="text-sm text-blue-100/70">Ta odpowiedź została już zapisana.</p>
+                )}
                 <p class="text-sm break-words">
                   <span class="text-blue-100/70">Poprawna forma:</span> <span lang="de">{verdict.expected}</span>
                 </p>

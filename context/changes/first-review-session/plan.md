@@ -312,6 +312,21 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 - Poprzednia zmiana: `context/archive/2026-12-22-paste-word-list/` (wzorzec strony z własnym POST, test dymny, F3 w `reviews/impl-review.md`)
 - Strona zestawu: `src/pages/sets/[id].astro`; usługi: `src/lib/services/words.ts`
 
+## Odstępstwa od planu
+
+Zapisane po przeglądzie implementacji (`reviews/impl-review.md`):
+
+- **Blokada w `answer_word`.** Zamiast „insert … on conflict do nothing, potem select … for update” na `word_progress` funkcja blokuje wiersz słówka w `words` (`for no key update`). Wstawienie wiersza-zaślepki kolidowałoby z ograniczeniami `not null` i `answer_count >= 1`. Blokada słówka tak samo szereguje równoczesne odpowiedzi.
+- **Bez `autofocus`.** Reguła eslint `astro/jsx-a11y/no-autofocus` go zabrania. Uczeń dotyka pola przy każdym pytaniu.
+- **`hasWords()` w `words.ts`.** `session_next` zwraca 0/0 zarówno dla pustego zestawu, jak i dla skończonej sesji. Dodatkowe zapytanie (tylko gdy nie ma kolejnego słówka) rozróżnia „Ten zestaw nie ma jeszcze słówek.” od „Na dziś koniec.”.
+- **Górny pasek.** Długi e-mail się zawija (`min-w-0 break-all`). W Firefoksie przy 375 px przycisk „Sign out” wypychał stronę poza ekran.
+- **SM-2.** Odstęp liczony jest z łatwością już zaktualizowaną tą odpowiedzią (6 · 2.8 → 17). Część implementacji używa poprzedniej łatwości (6 · 2.7 → 16).
+- **Poprawki z przeglądu (migracja `20261222215720_harden_answer_word.sql`):**
+  - ponowne wysłanie (np. podwójne kliknięcie) pokazuje werdykt zapisanej odpowiedzi, a nie sam komunikat;
+  - odstęp jest ograniczony do 36500 dni, bo bez limitu po ~18 poprawnych odpowiedziach z rzędu przekraczał zakres `integer`;
+  - `answer_count` z formularza to od 1 do 9 cyfr, bez cichej zamiany pustej wartości na 0.
+- **Gwarancja „bez niemieckiej odpowiedzi przed odpowiedzią” dotyczy strony.** Uczeń i tak może odczytać własne `words` przez API.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -349,24 +364,24 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
-- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — 6d80a61
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — 6d80a61
+- [x] 3.3 Lint przechodzi: `npm run lint` — 6d80a61
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check` — 6d80a61
 
 #### Manual
 
-- [x] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1`
+- [x] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1` — 6d80a61
 
 ### Phase 4: Wydanie
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `create_review_progress`, a `db push` kończy się bez błędu; na produkcji RLS i uprawnienia jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a kroki odpowiedzi trwają poniżej 1 s
-- [ ] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
-- [ ] 4.5 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `create_review_progress`, a `db push` kończy się bez błędu; na produkcji RLS i uprawnienia jak lokalnie
+- [x] 4.3 Test dymny przechodzi na produkcji, a kroki odpowiedzi trwają poniżej 1 s
+- [x] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
+- [x] 4.5 Konta testowe z przebiegu na produkcji są usunięte
