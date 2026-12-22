@@ -327,13 +327,13 @@ Strona wykonuje jedno zapytanie po indeksie; przy tej skali bez dodatkowych dzia
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Lint przechodzi: `npm run lint`
-- [ ] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Lint przechodzi: `npm run lint`
+- [x] 1.3 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 1.4 W lokalnym Studio tabela `word_sets` ma włączone RLS i dokładnie dwie polityki: `select` i `insert` dla `authenticated`
+- [x] 1.4 W lokalnym Studio tabela `word_sets` ma włączone RLS i dokładnie dwie polityki: `select` i `insert` dla `authenticated`
 
 ### Phase 2: Tworzenie i lista zestawów
 

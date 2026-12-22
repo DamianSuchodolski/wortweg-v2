@@ -1,7 +1,7 @@
 ---
 change_id: first-word-set
 title: First word set
-status: plan_reviewed
+status: implementing
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
