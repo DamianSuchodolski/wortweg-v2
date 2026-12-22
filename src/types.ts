@@ -29,3 +29,21 @@ export interface RejectedLine {
   text: string;
   reason: RejectionReason;
 }
+
+/** Next question of a review session (`session_next`); word fields are null when nothing is left for today. */
+export interface SessionNext {
+  word_id: string | null;
+  polish: string | null;
+  answer_count: number | null;
+  due_count: number;
+  new_count: number;
+}
+
+/** Verdict of `answer_word`; `applied` is false for a repeated submission (correct and quality are then null). */
+export interface AnswerResult {
+  applied: boolean;
+  correct: boolean | null;
+  quality: number | null;
+  expected: string;
+  due_on: string | null;
+}

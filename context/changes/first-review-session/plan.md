@@ -320,14 +320,14 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 1.3 Lint przechodzi: `npm run lint`
-- [ ] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.3 Lint przechodzi: `npm run lint`
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 1.5 Obie nowe tabele mają włączone RLS, jedną politykę `select` i tylko `SELECT` dla `authenticated`; `anon` nie ma `EXECUTE` na nowych funkcjach
+- [x] 1.5 Obie nowe tabele mają włączone RLS, jedną politykę `select` i tylko `SELECT` dla `authenticated`; `anon` nie ma `EXECUTE` na nowych funkcjach
 
 ### Phase 2: Strona sesji
 

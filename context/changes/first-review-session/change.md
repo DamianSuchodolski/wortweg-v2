@@ -1,7 +1,7 @@
 ---
 change_id: first-review-session
 title: Pierwsza sesja powtórek na zestawie z terminami SM-2
-status: plan_reviewed
+status: implementing
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
