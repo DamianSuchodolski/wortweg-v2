@@ -42,7 +42,7 @@ Uwaga: implementację i przegląd prowadził ten sam agent; dwie analizy cząstk
   - Tradeoff: Ewentualna awaria wyjdzie dopiero w fazie wydania.
   - Confidence: MEDIUM — npm zwykle toleruje takie różnice.
   - Blind spot: Zachowanie npm z Node 26 wobec usuniętych wpisów opcjonalnych.
-- **Decision**: ACCEPTED — Fix B: zostawione; weryfikacja przez `npm ci` w CI na PR (faza 4)
+- **Decision**: FIXED — najpierw Fix B (weryfikacja w CI na PR); `npm ci` w CI odrzucił plik (brak wpisów `@emnapi/*`), więc zastosowano Fix A: plik z 2bcea19 plus zależność zod w pakiecie głównym
 
 ### F2 — Błędy bazy nie trafiają do logów
 
