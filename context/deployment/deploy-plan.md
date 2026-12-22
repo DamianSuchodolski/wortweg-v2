@@ -20,7 +20,7 @@ Oznaczenia: **[TY]** — krok ręczny (logowanie, klucze, panel); **[AGENT]** �
 1. Commit bieżących, niezacommitowanych plików lekcji (`CLAUDE.md`, `.claude/`, `context/foundation/infrastructure.md`) jako `docs: wybór platformy wdrożeniowej (M1L5)`.
 2. Zmiana gałęzi: `git branch -m master main`, `git push -u origin main`, `gh repo edit --default-branch main`, potem usunięcie `origin/master`.
 3. Gałąź `chore/pierwsze-wdrozenie` ze zmianami:
-   - `wrangler.jsonc`: `name` → `wortweg`.
+   - `wrangler.jsonc`: `name` → `wortweg-v2`.
    - `.github/workflows/ci.yml`: `branches: [main]` dla `push` i `pull_request`; usunięcie `env` z `secrets.SUPABASE_*` w kroku build (build ich nie potrzebuje, więc GitHub nie przechowuje żadnych sekretów). Zadania `ci` (lint, `astro check`, build) i `smoke` zostają bez innych zmian.
    - `AGENTS.md`: w „Commits & CI” `master` → `main`; w „Environment & Deploy” — produkcję wdraża Workers Builds po pushu do `main`, `npx wrangler deploy` ręcznie tylko na prośbę.
    - `README.md`: sekcja CI `master` → `main`.
@@ -31,19 +31,20 @@ Oznaczenia: **[TY]** — krok ręczny (logowanie, klucze, panel); **[AGENT]** �
 
 ## Etap 2 — Projekt Supabase w chmurze [TY]
 
-1. Zaloguj się na supabase.com i utwórz projekt `wortweg`, region **Central EU (Frankfurt)**. Hasło do bazy zapisz w menedżerze haseł.
+0. Wstrzymaj stary projekt Supabase ze starej wersji Wortweg (Settings → General → Pause project). Darmowy plan pozwala na 2 aktywne projekty; wstrzymanie da się cofnąć. Starego Workera `wortweg` w Cloudflare nie ruszamy — nowy nazywa się `wortweg-v2`.
+1. Zaloguj się na supabase.com i utwórz projekt `wortweg-v2`, region **Central EU (Frankfurt)**. Hasło do bazy zapisz w menedżerze haseł.
 2. Authentication → Sign In / Providers → Email: wyłącz **Confirm email**.
 3. Skopiuj z ustawień API: **Project URL** oraz klucz publiczny (`anon` / publishable). Nie używaj klucza `service_role` / secret.
 4. Nie wklejaj kluczy do czatu — trafią prosto do Cloudflare w etapie 3.
 
 ## Etap 3 — Cloudflare Workers Builds [TY]
 
-Po scaleniu pull requesta z etapu 1 (nazwa `wortweg` musi już być na `main`).
+Po scaleniu pull requesta z etapu 1 (nazwa `wortweg-v2` musi już być na `main`).
 
 1. Panel Cloudflare → Workers & Pages → Create application → GitHub. Autoryzuj aplikację Cloudflare tylko dla repozytorium `wortweg-v2`.
-2. Ustawienia: nazwa projektu **`wortweg`**, gałąź produkcyjna **`main`**, build command `npm run build`, deploy command `npx wrangler deploy`. Token API zostaw generowany automatycznie.
+2. Ustawienia: nazwa projektu **`wortweg-v2`**, gałąź produkcyjna **`main`**, build command `npm run build`, deploy command `npx wrangler deploy`. Token API zostaw generowany automatycznie.
 3. **Wyłącz buildy gałęzi nieprodukcyjnych** (podglądy). Podgląd używałby produkcyjnych sekretów i produkcyjnej bazy.
-4. Save and Deploy. Zanotuj adres `https://wortweg.<twoja-subdomena>.workers.dev`.
+4. Save and Deploy. Zanotuj adres `https://wortweg-v2.<twoja-subdomena>.workers.dev`.
 5. Worker → Settings → Variables and Secrets: dodaj `SUPABASE_URL` i `SUPABASE_KEY`, oba jako typ **Secret**. Nie w „Build variables” (te nie trafiają do runtime) i nie jako zwykły tekst (taką zmienną nadpisze kolejny `wrangler deploy`).
 6. Supabase → Authentication → URL Configuration: ustaw **Site URL** na adres z punktu 4.
 
