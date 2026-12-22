@@ -39,27 +39,27 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 ## At a glance
 
-| ID   | Change ID                   | Outcome (user can …)                                                                 | Prerequisites | PRD refs                               | Status   |
-| ---- | --------------------------- | ------------------------------------------------------------------------------------ | ------------- | -------------------------------------- | -------- |
-| S-01 | first-word-set              | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                 | in-progress |
-| S-02 | paste-word-list             | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                         | proposed |
-| S-03 | first-review-session        | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014  | proposed |
-| S-04 | set-progress-start-now      | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                          | proposed |
-| S-05 | daily-new-word-pool         | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                          | proposed |
-| S-06 | account-path-to-sets        | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                 | proposed |
-| S-07 | rename-delete-set           | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                         | proposed |
-| S-08 | edit-delete-word            | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                         | proposed |
+| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status   |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
+| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done     |
+| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | proposed |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | proposed |
+| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | proposed |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed |
+| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed |
+| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | proposed |
+| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed |
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
 
-| Stream | Theme                  | Chain                               | Note                                                                                   |
-| ------ | ---------------------- | ----------------------------------- | -------------------------------------------------------------------------------------- |
-| A      | Główna ścieżka nauki   | `S-01` → `S-02` → `S-03` → `S-04`   | Ścisła ścieżka od listy do postępu; cel `speed` stawia ją przed wszystkim innym.       |
-| B      | Plan dnia              | `S-05`                              | Dołącza do strumienia A po `S-03`; pula to stałe 10 nowych słówek dziennie.         |
-| C      | Konto                  | `S-06`                              | Dołącza do strumienia A po `S-01`; logowanie już działa, zostaje ścieżka do zestawów.  |
-| D      | Porządkowanie materiału | `S-07`, `S-08`                     | Dwa niezależne wycinki: `S-07` po `S-01`, `S-08` po `S-02`; mogą iść równolegle z A. |
+| Stream | Theme                   | Chain                             | Note                                                                                  |
+| ------ | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| A      | Główna ścieżka nauki    | `S-01` → `S-02` → `S-03` → `S-04` | Ścisła ścieżka od listy do postępu; cel `speed` stawia ją przed wszystkim innym.      |
+| B      | Plan dnia               | `S-05`                            | Dołącza do strumienia A po `S-03`; pula to stałe 10 nowych słówek dziennie.           |
+| C      | Konto                   | `S-06`                            | Dołącza do strumienia A po `S-01`; logowanie już działa, zostaje ścieżka do zestawów. |
+| D      | Porządkowanie materiału | `S-07`, `S-08`                    | Dwa niezależne wycinki: `S-07` po `S-01`, `S-08` po `S-02`; mogą iść równolegle z A.  |
 
 ## Baseline
 
@@ -89,7 +89,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Pierwszy wycinek z danymi ucznia: wprowadza pierwszą tabelę, reguły dostępu i drogę migracji z bazy lokalnej na produkcyjną (każdą migrację produkcyjną zatwierdza autor, a cofnięcie kodu nie cofa bazy). Stoi pierwszy, bo wszystkie pozostałe wycinki zapisują dane w zestawie.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: Wklejenie listy słówek z podglądem
 
@@ -184,16 +184,16 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID              | Suggested issue title                                   | Ready for `/10x-plan` | Notes |
-| ---------- | ---------------------- | ------------------------------------------------------- | --------------------- | ----- |
-| S-01       | first-word-set         | Uczeń tworzy zestaw słówek i widzi listę swoich zestawów | yes                   | Run `/10x-plan first-word-set` |
-| S-02       | paste-word-list        | Uczeń wkleja listę słówek z podglądem wierszy            | no                    | Po `S-01` |
-| S-03       | first-review-session   | Uczeń odbywa sesję powtórek z werdyktem i terminem SM-2  | no                    | Po `S-02`; gwiazda przewodnia |
-| S-04       | set-progress-start-now | Uczeń widzi postęp zestawu „start” i „teraz”             | no                    | Po `S-03` |
-| S-05       | daily-new-word-pool    | Sesja z dzienną pulą nowych słówek                       | no                    | Po `S-03` |
-| S-06       | account-path-to-sets   | Rejestracja, logowanie i wylogowanie prowadzą do zestawów | no                    | Po `S-01` |
-| S-07       | rename-delete-set      | Uczeń zmienia nazwę zestawu i usuwa zestaw               | no                    | Po `S-01` |
-| S-08       | edit-delete-word       | Uczeń poprawia i usuwa słówko                            | no                    | Po `S-02` |
+| Roadmap ID | Change ID              | Suggested issue title                                     | Ready for `/10x-plan` | Notes                          |
+| ---------- | ---------------------- | --------------------------------------------------------- | --------------------- | ------------------------------ |
+| S-01       | first-word-set         | Uczeń tworzy zestaw słówek i widzi listę swoich zestawów  | yes                   | Run `/10x-plan first-word-set` |
+| S-02       | paste-word-list        | Uczeń wkleja listę słówek z podglądem wierszy             | no                    | Po `S-01`                      |
+| S-03       | first-review-session   | Uczeń odbywa sesję powtórek z werdyktem i terminem SM-2   | no                    | Po `S-02`; gwiazda przewodnia  |
+| S-04       | set-progress-start-now | Uczeń widzi postęp zestawu „start” i „teraz”              | no                    | Po `S-03`                      |
+| S-05       | daily-new-word-pool    | Sesja z dzienną pulą nowych słówek                        | no                    | Po `S-03`                      |
+| S-06       | account-path-to-sets   | Rejestracja, logowanie i wylogowanie prowadzą do zestawów | no                    | Po `S-01`                      |
+| S-07       | rename-delete-set      | Uczeń zmienia nazwę zestawu i usuwa zestaw                | no                    | Po `S-01`                      |
+| S-08       | edit-delete-word       | Uczeń poprawia i usuwa słówko                             | no                    | Po `S-02`                      |
 
 ## Open Roadmap Questions
 
@@ -223,3 +223,5 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 ## Done
 
 (Empty on first generation. `/10x-archive` appends an entry here — and flips that item's `Status` to `done` — when a change whose `Change ID` matches the item is archived.)
+
+- **S-01: uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów; innego ucznia zestawy są dla niego niewidoczne.** — Archived 2026-12-22 → `context/archive/2026-12-22-first-word-set/`. Lesson: —.

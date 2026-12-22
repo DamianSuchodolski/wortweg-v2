@@ -16,20 +16,21 @@ Pod `/sets` uczeń wpisuje nazwę, zatwierdza i widzi nowy zestaw na górze swoj
 
 ## Key Decisions Made
 
-| Decision | Choice | Why (1 sentence) |
-| --- | --- | --- |
-| Miejsce listy | Nowa chroniona strona `/sets`; `/dashboard` bez zmian | Adres pasuje do przyszłych stron zestawu, a test logowania zostaje nietknięty. |
-| Reguły nazwy | Wymagana, do 100 znaków, powtórki dozwolone | Najmniej reguł i komunikatów błędów. |
-| Sprawdzanie izolacji | Test dymny z drugim kontem | Działa w CI na lokalnej bazie bez nowych narzędzi. |
-| Migracja na produkcję | Ręcznie przez autora, przed scaleniem | Każdą migrację produkcyjną zatwierdza człowiek; scalenie od razu wdraża kod. |
-| Język i wygląd | Po polsku, w wyglądzie startera | Polski ekran bez osobnej pracy nad stylem. |
-| Widoczność danych | Tylko reguły dostępu w bazie, bez filtra w kodzie | Test z drugim kontem sprawdza wtedy same reguły. |
-| Zakres reguł dostępu | Odczyt i dodawanie; zmiana i usuwanie w S-07 | Bez reguły baza odmawia, więc nic nie jest otwarte na zapas. |
-| Formularz | Zwykły HTML w pliku `.astro` | Nie ma stanu, więc React nie jest potrzebny. |
+| Decision              | Choice                                                | Why (1 sentence)                                                               |
+| --------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Miejsce listy         | Nowa chroniona strona `/sets`; `/dashboard` bez zmian | Adres pasuje do przyszłych stron zestawu, a test logowania zostaje nietknięty. |
+| Reguły nazwy          | Wymagana, do 100 znaków, powtórki dozwolone           | Najmniej reguł i komunikatów błędów.                                           |
+| Sprawdzanie izolacji  | Test dymny z drugim kontem                            | Działa w CI na lokalnej bazie bez nowych narzędzi.                             |
+| Migracja na produkcję | Ręcznie przez autora, przed scaleniem                 | Każdą migrację produkcyjną zatwierdza człowiek; scalenie od razu wdraża kod.   |
+| Język i wygląd        | Po polsku, w wyglądzie startera                       | Polski ekran bez osobnej pracy nad stylem.                                     |
+| Widoczność danych     | Tylko reguły dostępu w bazie, bez filtra w kodzie     | Test z drugim kontem sprawdza wtedy same reguły.                               |
+| Zakres reguł dostępu  | Odczyt i dodawanie; zmiana i usuwanie w S-07          | Bez reguły baza odmawia, więc nic nie jest otwarte na zapas.                   |
+| Formularz             | Zwykły HTML w pliku `.astro`                          | Nie ma stanu, więc React nie jest potrzebny.                                   |
 
 ## Scope
 
 **In scope:**
+
 - Tabela `word_sets` z regułami dostępu i typami bazy w kodzie
 - `POST /api/sets` z walidacją zod
 - Strona `/sets`: formularz, lista, pusty stan, komunikaty błędów
@@ -38,6 +39,7 @@ Pod `/sets` uczeń wpisuje nazwę, zatwierdza i widzi nowy zestaw na górze swoj
 - Pierwsza migracja na produkcyjnej bazie
 
 **Out of scope:**
+
 - Zmiana nazwy i usuwanie zestawu (S-07)
 - Strona zestawu i słówka (S-02)
 - `/dashboard`, przekierowania po logowaniu, tłumaczenie stron logowania (S-06)
@@ -49,12 +51,12 @@ Od bazy w górę: migracja tworzy tabelę, w której właściciela wiersza ustaw
 
 ## Phases at a Glance
 
-| Phase | What it delivers | Key risk |
-| --- | --- | --- |
-| 1. Schemat i reguły dostępu | Gałąź robocza, tabela z regułami na lokalnej bazie, typy w kliencie | Domyślne uprawnienia tabeli różne lokalnie i na produkcji — stąd jawne nadanie |
-| 2. Tworzenie i lista zestawów | Działająca strona `/sets` i endpoint | Endpoint poza ochroną middleware — sprawdza logowanie sam |
-| 3. Test izolacji i dokumentacja | Test dymny z dwoma kontami, aktualne README | Test, który przechodzi także bez reguł — stąd ręczna próba z wyłączonym RLS |
-| 4. Wydanie | Zmiana na produkcji | Kod wdrożony przed migracją |
+| Phase                           | What it delivers                                                    | Key risk                                                                       |
+| ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1. Schemat i reguły dostępu     | Gałąź robocza, tabela z regułami na lokalnej bazie, typy w kliencie | Domyślne uprawnienia tabeli różne lokalnie i na produkcji — stąd jawne nadanie |
+| 2. Tworzenie i lista zestawów   | Działająca strona `/sets` i endpoint                                | Endpoint poza ochroną middleware — sprawdza logowanie sam                      |
+| 3. Test izolacji i dokumentacja | Test dymny z dwoma kontami, aktualne README                         | Test, który przechodzi także bez reguł — stąd ręczna próba z wyłączonym RLS    |
+| 4. Wydanie                      | Zmiana na produkcji                                                 | Kod wdrożony przed migracją                                                    |
 
 **Prerequisites:** działający lokalny Supabase (Docker), dostęp autora do produkcyjnego projektu Supabase (identyfikator projektu i hasło bazy).
 **Estimated effort:** ok. 1–2 sesje pracy, 4 fazy; faza 4 wymaga obecności autora.

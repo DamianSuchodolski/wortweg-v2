@@ -1,4 +1,5 @@
 <!-- PLAN-REVIEW-REPORT -->
+
 # Plan Review: Pierwszy zestaw słówek
 
 - **Plan**: context/changes/first-word-set/plan.md
@@ -9,15 +10,16 @@
 
 ## Verdicts
 
-| Dimension | Verdict |
-|-----------|---------|
-| End-State Alignment | PASS |
-| Lean Execution | PASS |
-| Architectural Fitness | PASS |
-| Blind Spots | FAIL |
-| Plan Completeness | WARNING |
+| Dimension             | Verdict |
+| --------------------- | ------- |
+| End-State Alignment   | PASS    |
+| Lean Execution        | PASS    |
+| Architectural Fitness | PASS    |
+| Blind Spots           | FAIL    |
+| Plan Completeness     | WARNING |
 
 ## Grounding
+
 Grounding: 7/7 paths ✓, 3/3 symbols ✓, brief↔plan ✓
 
 Uwaga: plan i przegląd przygotował ten sam agent w jednej sesji; przegląd nie jest niezależny.
