@@ -320,30 +320,30 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 1.3 Lint przechodzi: `npm run lint`
-- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — b5a1d7b
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db` — b5a1d7b
+- [x] 1.3 Lint przechodzi: `npm run lint` — b5a1d7b
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check` — b5a1d7b
 
 #### Manual
 
-- [x] 1.5 Obie nowe tabele mają włączone RLS, jedną politykę `select` i tylko `SELECT` dla `authenticated`; `anon` nie ma `EXECUTE` na nowych funkcjach
+- [x] 1.5 Obie nowe tabele mają włączone RLS, jedną politykę `select` i tylko `SELECT` dla `authenticated`; `anon` nie ma `EXECUTE` na nowych funkcjach — b5a1d7b
 
 ### Phase 2: Strona sesji
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Ze strony zestawu „Rozpocznij sesję” otwiera sesję z licznikami i polskim znaczeniem pierwszego słówka; źródło strony pytania nie zawiera niemieckiej formy
-- [ ] 2.5 Odpowiedź poprawna, poprawna tylko dzięki ae/oe/ue/ss i błędna dają odpowiednio „Poprawnie”, „Poprawnie” i „Błąd” z poprawną formą i datą następnej powtórki
-- [ ] 2.6 Odświeżenie strony werdyktu pokazuje „Ta odpowiedź została już zapisana.” i nie zmienia terminu
-- [ ] 2.7 Po odpowiedzi na wszystkie słówka strona pokazuje „Na dziś koniec.”
-- [ ] 2.8 Strona sesji jest czytelna na telefonie (375 px) i działa w Firefoksie
+- [x] 2.4 Ze strony zestawu „Rozpocznij sesję” otwiera sesję z licznikami i polskim znaczeniem pierwszego słówka; źródło strony pytania nie zawiera niemieckiej formy
+- [x] 2.5 Odpowiedź poprawna, poprawna tylko dzięki ae/oe/ue/ss i błędna dają odpowiednio „Poprawnie”, „Poprawnie” i „Błąd” z poprawną formą i datą następnej powtórki
+- [x] 2.6 Odświeżenie strony werdyktu pokazuje „Ta odpowiedź została już zapisana.” i nie zmienia terminu
+- [x] 2.7 Po odpowiedzi na wszystkie słówka strona pokazuje „Na dziś koniec.”
+- [x] 2.8 Strona sesji jest czytelna na telefonie (375 px) i działa w Firefoksie
 
 ### Phase 3: Test dymny i dokumentacja
 

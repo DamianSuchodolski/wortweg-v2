@@ -192,6 +192,15 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
             {set.name}
           </h1>
 
+          {words.length > 0 && (
+            <a
+              href={`/sets/${set.id}/session`}
+              class="mb-6 inline-block rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none"
+            >
+              Rozpocznij sesję
+            </a>
+          )}
+
           <form method="POST" class="mb-6">
             <label for="text" class="mb-1 block text-sm text-blue-100/80">
               Wklej listę słówek
