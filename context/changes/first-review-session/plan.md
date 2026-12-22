@@ -349,24 +349,24 @@ Migracja addytywna (dwie tabele, dwie funkcje); wcześniej wdrożony kod jej nie
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
-- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — 6d80a61
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — 6d80a61
+- [x] 3.3 Lint przechodzi: `npm run lint` — 6d80a61
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check` — 6d80a61
 
 #### Manual
 
-- [x] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1`
+- [x] 3.5 Po teście dymnym konto A ma w lokalnej bazie 4 wiersze `word_progress` i 4 wpisy `word_answers`, a „die Katze” ma termin jutro i `wrong_count = 1` — 6d80a61
 
 ### Phase 4: Wydanie
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `create_review_progress`, a `db push` kończy się bez błędu; na produkcji RLS i uprawnienia jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a kroki odpowiedzi trwają poniżej 1 s
-- [ ] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
-- [ ] 4.5 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `create_review_progress`, a `db push` kończy się bez błędu; na produkcji RLS i uprawnienia jak lokalnie
+- [x] 4.3 Test dymny przechodzi na produkcji, a kroki odpowiedzi trwają poniżej 1 s
+- [x] 4.4 `wrangler tail --status error` nie pokazuje błędów podczas tego sprawdzenia
+- [x] 4.5 Konta testowe z przebiegu na produkcji są usunięte
