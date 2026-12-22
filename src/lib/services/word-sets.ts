@@ -6,6 +6,8 @@ type Client = SupabaseClient<Database>;
 
 // Neither function passes or filters by user_id on purpose: the database sets the owner
 // (column default auth.uid()) and row level security decides which rows a learner can see.
+// Keep it that way: scripts/smoke.mjs checks isolation through the /sets page, so a user_id filter
+// added here would let that check pass even with row level security switched off.
 
 export async function listWordSets(supabase: Client): Promise<{ data: WordSet[]; error: string | null }> {
   const { data, error } = await supabase
