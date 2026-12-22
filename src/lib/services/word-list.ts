@@ -30,9 +30,15 @@ export function splitLines(text: string): string[] {
   return text.split(/\r?\n/);
 }
 
-/** Collapses every whitespace run to one space, then trims; case is kept. */
+/**
+ * Turns control characters into spaces (so the chr(31) pair separator cannot occur inside a side), collapses
+ * every whitespace run to one space, then trims; case is kept.
+ */
 function normalizeSide(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
+  return value
+    .replace(/\p{Cc}/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**
