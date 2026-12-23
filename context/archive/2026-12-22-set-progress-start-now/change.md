@@ -1,10 +1,10 @@
 ---
 change_id: set-progress-start-now
 title: Postęp zestawu jako „start” i „teraz”
-status: impl_reviewed
+status: archived
 created: 2026-12-22
 updated: 2026-12-23
-archived_at: null
+archived_at: 2026-12-23T08:17:46Z
 ---
 
 ## Notes
