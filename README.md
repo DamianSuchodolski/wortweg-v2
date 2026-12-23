@@ -31,7 +31,7 @@ Potrzebne: Node.js w wersji z `.nvmrc` i [Docker](https://www.docker.com/) z ok.
    ```bash
    git clone https://github.com/DamianSuchodolski/wortweg-v2.git
    cd wortweg-v2
-   npm install
+   npm ci
    ```
 
 2. Uruchom lokalny Supabase. Pierwszy start pobiera obrazy i zakłada bazę z migracji:
@@ -59,16 +59,16 @@ Aplikacja używa tylko klucza publicznego. Klucz `service_role` albo `sb_secret_
 
 ## Polecenia
 
-| Polecenie              | Co robi                                                                     |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `npm run dev`          | serwer deweloperski                                                         |
-| `npm run build`        | build produkcyjny                                                           |
-| `npm run preview`      | podgląd buildu produkcyjnego w środowisku Cloudflare                        |
-| `npm run lint`         | ESLint; `npm run lint:fix` naprawia, co się da                              |
-| `npx astro check`      | sprawdzanie typów                                                           |
-| `npm run format`       | Prettier                                                                    |
-| `npm run smoke`        | test dymny na działającym serwerze (`BASE_URL`, domyślnie `localhost:4321`) |
-| `npx supabase test db` | testy bazy (pgTAP)                                                          |
+| Polecenie              | Co robi                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | serwer deweloperski                                                                               |
+| `npm run build`        | build produkcyjny                                                                                 |
+| `npm run preview`      | podgląd buildu produkcyjnego w środowisku Cloudflare                                              |
+| `npm run lint`         | ESLint; `npm run lint:fix` naprawia, co się da                                                    |
+| `npx astro check`      | sprawdzanie typów                                                                                 |
+| `npm run format`       | Prettier                                                                                          |
+| `npm run smoke`        | test dymny; wymaga działającego `npm run preview` (`BASE_URL`, domyślnie `http://localhost:4321`) |
+| `npx supabase test db` | testy bazy (pgTAP)                                                                                |
 
 ## Trasy
 
@@ -94,7 +94,7 @@ Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/u
 
 ## Testy
 
-- **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
+- **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Uruchamiaj go na podglądzie buildu (`npm run build`, potem `npm run preview`): serwer deweloperski dopisuje do HTML własne atrybuty i kilka kroków wtedy nie przechodzi. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
 - **Testy bazy** (`supabase/tests/*.sql`, pgTAP) sprawdzają ocenianie, terminy, postęp i izolację kont na każdej tabeli i funkcji.
 
 Jeśli w Windows pobieranie obrazu `pg_prove` kończy się błędem `docker-credential-desktop`, ustaw dla tego polecenia `DOCKER_CONFIG` na folder z plikiem `config.json` o treści `{}` oraz `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`.

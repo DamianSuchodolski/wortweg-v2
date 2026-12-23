@@ -261,12 +261,12 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Lint przechodzi: `npm run lint`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — a323e87
+- [x] 3.2 Lint przechodzi: `npm run lint` — a323e87
 
 #### Manual
 
-- [x] 3.3 Polecenia w README zgadzają się ze skryptami i działają
+- [x] 3.3 Polecenia w README zgadzają się ze skryptami i działają — a323e87
 
 ### Phase 4: Wydanie
 
