@@ -62,25 +62,25 @@ Scenariusze awarii uporządkowane według wpływu i prawdopodobieństwa. Kolumna
 
 Każdy wiersz otwiera własny folder zmiany przez `/10x-new`. Status przesuwa się od lewej do prawej: `not started` → `change opened` → `researched` → `planned` → `implementing` → `complete`.
 
-| #   | Phase name                      | Goal (one line)                                                                                        | Risks covered | Test types             | Status      | Change folder |
-| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- | ---------------------- | ----------- | ------------- |
-| 1   | E2E głównej drogi ucznia        | Udowodnić w Chromium i Firefoksie drogę od rejestracji do postępu; uruchamiać ją w CI na każdym PR     | #2, część #1  | e2e                    | not started | —             |
-| 2   | Postęp następnego dnia i reguły | Udowodnić, że powtórka kolejnego dnia zapisuje się raz, a testy bazy padają po celowym zepsuciu reguły | #1, #3, #6    | testy bazy + krok HTTP | not started | —             |
-| 3   | Wklejana lista i obce żądania   | Udowodnić, że żaden wiersz nie znika, a żądanie z obcej strony niczego nie usuwa                       | #5, #7        | unit + krok HTTP       | not started | —             |
-| 4   | Bramki produkcji                | Zablokować scalanie na czerwono i wykryć awarię produkcji przed uczniem                                | #4            | bramki                 | not started | —             |
+| #   | Phase name                      | Goal (one line)                                                                                        | Risks covered | Test types             | Status      | Change folder                                        |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- | ---------------------- | ----------- | ---------------------------------------------------- |
+| 1   | E2E głównej drogi ucznia        | Udowodnić w Chromium i Firefoksie drogę od rejestracji do postępu; uruchamiać ją w CI na każdym PR     | #2, część #1  | e2e                    | complete    | — (`/10x-e2e-setup` i `/10x-e2e` bez folderu zmiany) |
+| 2   | Postęp następnego dnia i reguły | Udowodnić, że powtórka kolejnego dnia zapisuje się raz, a testy bazy padają po celowym zepsuciu reguły | #1, #3, #6    | testy bazy + krok HTTP | not started | —                                                    |
+| 3   | Wklejana lista i obce żądania   | Udowodnić, że żaden wiersz nie znika, a żądanie z obcej strony niczego nie usuwa                       | #5, #7        | unit + krok HTTP       | not started | —                                                    |
+| 4   | Bramki produkcji                | Zablokować scalanie na czerwono i wykryć awarię produkcji przed uczniem                                | #4            | bramki                 | not started | —                                                    |
 
-Kolejność: etap 1 jest pierwszy, choć największa obawa to #1, bo postęp ma już testy bazy, a przeglądarka nie ma żadnego. Etap 2 domyka obawę autora w miejscu, którego dziś nic nie sprawdza. Etap 4 utrwala poziom na końcu.
+Kolejność: etap 1 jest pierwszy, choć największa obawa to #1, bo postęp miał już testy bazy, a przeglądarka nie miała żadnego. Etap 2 domyka obawę autora w miejscu, którego dziś nic nie sprawdza. Etap 4 utrwala poziom na końcu.
 
 ## 4. Stack
 
-Baza testów: **sparse**. Reguły w bazie są dobrze objęte (6 plików, 154 testy), a droga po HTTP ma 89 kroków. Brakuje testów jednostkowych i testów w przeglądarce.
+Baza testów: **sparse**. Reguły w bazie są dobrze objęte (6 plików, 154 testy), a droga po HTTP ma 89 kroków. Główną drogę ucznia sprawdza też przeglądarka (etap 1). Brakuje testów jednostkowych.
 
 | Layer              | Tool                                | Version     | Notes                                                                          |
 | ------------------ | ----------------------------------- | ----------- | ------------------------------------------------------------------------------ |
 | baza               | pgTAP przez Supabase CLI            | CLI 2.122.0 | reguły powtórek, postęp, izolacja, uprawnienia; każdy plik wycofuje swoje dane |
 | integracja po HTTP | `scripts/smoke.mjs`, bez zależności | —           | build produkcyjny i lokalny Supabase, dwa konta; nie uruchamia skryptów strony |
 | unit               | none yet — see Phase 3              | —           | narzędzie wybierze plan etapu 3                                                |
-| e2e                | none yet — see Phase 1              | —           | Playwright według lekcji M3L4; wersję ustali `/10x-e2e-setup`                  |
+| e2e                | Playwright (`@playwright/test`)     | 1.66.1      | 3 testy w `tests/e2e/`, Chromium i Firefox; szczegóły w `test-stack.md`        |
 | mockowanie API     | brak, celowo                        | —           | prawdziwy lokalny Supabase zamiast atrap                                       |
 | dostępność         | brak                                | —           | e2e szuka elementów po rolach i nazwach, co pośrednio sprawdza podpisy pól     |
 
@@ -98,7 +98,7 @@ Baza testów: **sparse**. Reguły w bazie są dobrze objęte (6 plików, 154 tes
 | lint + `astro check` + build      | lokalnie + CI (`ci`)     | required                                                      | błędy składni i typów                           |
 | testy bazy (pgTAP)                | lokalnie + CI (`smoke`)  | required                                                      | złe reguły, przeciek między uczniami            |
 | test dymny po HTTP                | lokalnie + CI (`smoke`)  | required                                                      | zepsuta droga ucznia po stronie serwera         |
-| e2e głównej drogi                 | CI na PR                 | required after §3 Phase 1                                     | awarie widoczne tylko w przeglądarce            |
+| e2e głównej drogi                 | lokalnie + CI (`e2e`)    | required                                                      | awarie widoczne tylko w przeglądarce            |
 | testy jednostkowe                 | lokalnie + CI (`ci`)     | required after §3 Phase 3                                     | złe rozpoznanie wiersza listy                   |
 | ochrona gałęzi `main`             | GitHub                   | required after §3 Phase 4                                     | scalenie przy czerwonym teście                  |
 | test dymny na produkcji           | po każdym wdrożeniu kodu | required, ręcznie; po teście usuń konta `smoke-…@example.com` | brak sekretów, stara wersja, niezgodna migracja |
@@ -125,7 +125,11 @@ Bramki CI są dziś doradcze: `main` nie jest chroniony, a Cloudflare wdraża go
 
 ### 6.3 Test w przeglądarce
 
-- TBD — see §3 Phase 1 (główna droga ucznia, dwie przeglądarki).
+- **Lokalizacja**: `tests/e2e/<scenariusz>.spec.ts`, jeden test na plik; wspólne kroki w `tests/e2e/helpers.ts`.
+- **Wzorzec**: `tests/e2e/seed.spec.ts` (własny zestaw, elementy po rolach i podpisach, sprawdzone sprzątanie), `tests/e2e/learner-path.spec.ts` (własne konto).
+- **Uruchomienie**: `npm run test:e2e`; jeden plik: `npx playwright test tests/e2e/<nazwa>.spec.ts`. Port 4321 musi być wolny, inaczej test sprawdzi stary build.
+- Test, w którym uczeń odpowiada na słówka, zakłada własne konto: dzienna pula jest jedna na konto.
+- Zanim uznasz test za gotowy, zepsuj na chwilę chronione zachowanie i sprawdź, że pada na właściwej asercji.
 
 ### 6.4 Test jednostkowy czystej reguły
 
@@ -139,6 +143,8 @@ Bramki CI są dziś doradcze: `main` nie jest chroniony, a Cloudflare wdraża go
 ### 6.6 Notatki z etapów
 
 (Każdy etap dopisuje tu 2–3 zdania o tym, czego nauczył.)
+
+- **Etap 1 (2026-12-23):** testy wykryły wszystkie cztery celowe zepsucia aplikacji: pola formularza gubiące tekst, lista znikająca w podglądzie, ukryty werdykt po podwójnym kliknięciu, postęp znikający po powrocie. Ukryty werdykt wykrył tylko Firefox, więc obie przeglądarki są potrzebne. Powrót **następnego dnia** nadal sprawdzają tylko testy bazy; domyka to etap 2.
 
 ## 7. What We Deliberately Don't Test
 
