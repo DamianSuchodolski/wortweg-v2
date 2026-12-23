@@ -1,7 +1,7 @@
 ---
 change_id: set-progress-start-now
 title: Postęp zestawu jako „start” i „teraz”
-status: plan_reviewed
+status: implementing
 created: 2026-12-22
 updated: 2026-12-23
 archived_at: null

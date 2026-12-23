@@ -283,14 +283,14 @@ Migracja addytywna (jedna funkcja). Wycofanie: wdrożenie poprzedniego kodu, pot
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 1.3 Lint przechodzi: `npm run lint`
-- [ ] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.3 Lint przechodzi: `npm run lint`
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 1.5 `set_progress` działa z prawami wywołującego, a `anon` nie ma `EXECUTE`
+- [x] 1.5 `set_progress` działa z prawami wywołującego, a `anon` nie ma `EXECUTE`
 
 ### Phase 2: Postęp na ekranach
 
