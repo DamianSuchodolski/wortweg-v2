@@ -190,6 +190,7 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 ## Odstępstwa od planu
 
 - Brak zmian zakresu. Po przeglądzie test bazy liczy dni w czasie polskim, bo przy zmianie czasu dawałby fałszywy błąd przez godzinę w roku.
+- **Wydanie (2026-12-23):** migracja na produkcji przed scaleniem, funkcja identyczna z lokalną. Test dymny minutę po wdrożeniu: 89/89, 49 żądań w logu bez błędów. Konta testowe usunięte.
 
 ## Progress
 
@@ -231,10 +232,10 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks` — bf06c69
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `limit_daily_new_words`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów
-- [ ] 4.4 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `limit_daily_new_words`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie — bf06c69
+- [x] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów — bf06c69
+- [x] 4.4 Konta testowe z przebiegu na produkcji są usunięte — bf06c69

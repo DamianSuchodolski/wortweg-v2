@@ -39,16 +39,16 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 ## At a glance
 
-| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status      |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | ----------- |
-| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done        |
-| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done        |
-| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done        |
-| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done        |
-| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | in-progress |
-| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | in-progress |
-| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done        |
-| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | done        |
+| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | ------ |
+| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done   |
+| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done   |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done   |
+| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done   |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | done   |
+| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | done   |
+| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done   |
+| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | done   |
 
 ## Streams
 
@@ -141,7 +141,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Blockers:** —
 - **Unknowns:** — (rozstrzygnięte 2026-12-23: pula liczy się osobno dla każdego zestawu)
 - **Risk:** Bez limitu duża lista trafia w całości do pierwszej sesji. Stoi po `S-03`, bo ogranicza sesję, która musi już działać.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-06: Ścieżka konta do zestawów
 
@@ -153,7 +153,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Blockers:** —
 - **Unknowns:** — (rozstrzygnięte 2026-12-23: potwierdzenie adresu e-mail zostaje wyłączone, rejestracja od razu otwiera zestawy)
 - **Risk:** Mechanika konta już działa (punkt bazowy), więc wycinek obejmuje tylko to, co kursant widzi po drodze: ekrany startera i przekierowania po rejestracji i logowaniu. Stoi po `S-01`, bo wcześniej nie ma dokąd prowadzić.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-07: Zmiana nazwy i usunięcie zestawu
 
@@ -229,3 +229,5 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **S-04: uczeń może zobaczyć postęp zestawu jako dwie wartości: „start” i „teraz”, liczone tylko od słówek, na które już odpowiedział.** — Archived 2026-12-23 → `context/archive/2026-12-22-set-progress-start-now/`. Lesson: —.
 - **S-07: uczeń może zmienić nazwę zestawu i usunąć zestaw.** — Archived 2026-12-23 → `context/archive/2026-12-23-rename-delete-set/`. Lesson: —.
 - **S-08: uczeń może poprawić słówko i usunąć słówko z zestawu.** — Archived 2026-12-23 → `context/archive/2026-12-23-edit-delete-word/`. Lesson: —.
+- **S-06: uczeń może sam zarejestrować się, zalogować i wylogować w Wortweg, a po zalogowaniu trafia do swoich zestawów.** — Archived 2026-12-23 → `context/archive/2026-12-23-account-path-to-sets/`. Lesson: —.
+- **S-05: uczeń może odbyć sesję złożoną z powtórek zaplanowanych na dziś i dziennej puli 10 nowych słówek; puli nie da się zmienić.** — Archived 2026-12-23 → `context/archive/2026-12-23-daily-new-word-pool/`. Lesson: —.
