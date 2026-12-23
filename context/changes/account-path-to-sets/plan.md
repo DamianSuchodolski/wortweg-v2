@@ -227,6 +227,7 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 - **„Wstecz” po wylogowaniu (faza 2):** przeglądarka pokazywała zestawy z pamięci. Strony ucznia otwierane adresem mają teraz `Cache-Control: private, no-store`.
 - **Po przeglądzie:** wylogowanie wysyła też `Clear-Site-Data: "cache"` (strony z formularzy), a formularze konta czytają dane z pól zamiast ze stanu Reacta. Szczegóły w `reviews/impl-review.md`.
+- **Wydanie (2026-12-23):** test dymny na produkcji minutę po wdrożeniu: 85/85, 44 żądania w logu bez błędów. Konta testowe usunięte.
 
 ## Progress
 
@@ -273,9 +274,9 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks` — 039ba5b
 
 #### Manual
 
-- [ ] 4.2 Test dymny przechodzi na produkcji, a log Workera nie ma błędów
-- [ ] 4.3 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 Test dymny przechodzi na produkcji, a log Workera nie ma błędów — 039ba5b
+- [x] 4.3 Konta testowe z przebiegu na produkcji są usunięte — 039ba5b

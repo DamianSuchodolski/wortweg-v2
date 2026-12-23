@@ -187,6 +187,10 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 - Roadmapa: `context/foundation/roadmap.md` (S-05); PRD: US-01, FR-011
 - Wzorzec testów: `supabase/tests/review_session.test.sql`
 
+## Odstępstwa od planu
+
+- Brak zmian zakresu. Po przeglądzie test bazy liczy dni w czasie polskim, bo przy zmianie czasu dawałby fałszywy błąd przez godzinę w roku.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -219,9 +223,9 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — 1fc9dca
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — 1fc9dca
+- [x] 3.3 Lint przechodzi: `npm run lint` — 1fc9dca
 
 ### Phase 4: Wydanie
 

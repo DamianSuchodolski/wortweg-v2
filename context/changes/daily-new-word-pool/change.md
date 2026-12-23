@@ -1,7 +1,7 @@
 ---
 change_id: daily-new-word-pool
 title: Dzienna pula nowych słówek
-status: implementing
+status: impl_reviewed
 created: 2026-12-23
 updated: 2026-12-23
 archived_at: null

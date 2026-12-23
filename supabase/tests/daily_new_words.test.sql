@@ -1,5 +1,7 @@
 -- Daily pool of new words: 10 per set and day (roadmap S-05).
 begin;
+-- days_pass() goes back by whole days in Poland, also when a day has 23 or 25 hours.
+set local timezone = 'Europe/Warsaw';
 select plan(18);
 
 insert into auth.users (id, email)
