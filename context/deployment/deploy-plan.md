@@ -5,6 +5,7 @@
 Wortweg działa tylko lokalnie. `context/foundation/infrastructure.md` wskazuje Cloudflare Workers jako platformę, a baza i logowanie mają zostać w Supabase. Celem jest pierwsze produkcyjne wdrożenie z automatem: push do `main` wdraża przez Cloudflare Workers Builds, a pull requesty są sprawdzane w GitHub Actions.
 
 Stan wyjściowy, który plan musi uwzględnić:
+
 - Repozytorium ma tylko gałąź `master` (lokalnie i w `origin`); decyzja: zmieniamy na `main`.
 - `wrangler.jsonc` ma `name: "10x-astro-starter"`; Workers Builds wymaga, by nazwa Workera w panelu była identyczna z `name`.
 - `.github/workflows/ci.yml` już robi lint, `astro check`, build i test dymny, ale na `master`.
@@ -52,10 +53,10 @@ Do sprawdzenia w logu pierwszego builda: wersja Node (repo ma `.nvmrc` 26.13.0; 
 
 ## Etap 4 — Weryfikacja
 
-1. **[AGENT]** `curl -I` na adres produkcyjny: `/` zwraca 200, `/dashboard` przekierowuje na `/auth/signin`.
+1. **[AGENT]** `curl -I` na adres produkcyjny: `/` zwraca 200, `/sets` przekierowuje na `/auth/signin`.
 2. **[AGENT, po Twojej zgodzie]** `BASE_URL=<adres> npm run smoke` — pełny przepływ logowania na produkcji. Test zakłada konto `smoke-<czas>@example.com`; **[TY]** usuń je potem w Supabase → Authentication → Users.
 3. **[AGENT]** Test automatu: drobna zmiana na gałęzi → pull request → CI zielone → scalenie → **[TY]** potwierdzasz w panelu Cloudflare (Deployments), że build z `main` przeszedł i wdrożył nową wersję.
-4. **[TY]** W panelu Workera (Observability / Logs) sprawdź czas CPU żądań logowania i `/dashboard`. Limit darmowego planu to 10 ms; wartości bliskie limitu to sygnał do rozmowy o planie za $5.
+4. **[TY]** W panelu Workera (Observability / Logs) sprawdź czas CPU żądań logowania i `/sets`. Limit darmowego planu to 10 ms; wartości bliskie limitu to sygnał do rozmowy o planie za $5.
 
 ## Poza zakresem
 

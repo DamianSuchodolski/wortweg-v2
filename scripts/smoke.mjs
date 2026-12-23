@@ -1,5 +1,5 @@
-// Smoke test: proves the built app, the Cloudflare adapter, the Supabase auth flow and per-learner data isolation
-// still work together. Zero dependencies on purpose.
+// Smoke test: walks the whole learner flow over HTTP, from sign-up to the progress of a set, and checks that two
+// accounts cannot reach each other's data. Zero dependencies on purpose.
 // Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
@@ -38,11 +38,15 @@ async function request(path, { method = "GET", form } = {}) {
   return {
     status: response.status,
     location: response.headers.get("location") ?? "",
+    cacheControl: response.headers.get("cache-control") ?? "",
     body: await response.text(),
   };
 }
 
-const signUp = (account) => request("/api/auth/signup", { method: "POST", form: { email: account.email, password } });
+const signUp = (account, pass = password, confirmPassword = pass) =>
+  request("/api/auth/signup", { method: "POST", form: { email: account.email, password: pass, confirmPassword } });
+const signOut = () => request("/api/auth/signout", { method: "POST" });
+const authError = (page, message) => `/auth/${page}?error=${encodeURIComponent(message)}`;
 const signIn = (account, pass = password) =>
   request("/api/auth/signin", { method: "POST", form: { email: account.email, password: pass } });
 const createSet = (name) => request("/api/sets", { method: "POST", form: { name } });
@@ -146,12 +150,34 @@ async function readSetIdB() {
 }
 
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
-// "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
+// "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `cacheControl` is that header, `includes` / `excludes` check the body,
 // `matches` checks it against regular expressions, `count: [[text, n], ...]` requires each text to occur exactly n
 // times in it.
 const steps = [
-  ["home renders", () => request("/"), { status: 200 }],
-  ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  [
+    "home introduces the app and leads to sign-up",
+    () => request("/"),
+    { status: 200, includes: ["Wortweg", 'lang="pl"', 'href="/auth/signup"'], excludes: ["Astro Starter"] },
+  ],
+  [
+    "the sign-in page has a form for the sign-in endpoint",
+    () => request("/auth/signin"),
+    { status: 200, includes: ['action="/api/auth/signin" method="POST"', 'name="email"', 'name="password"'] },
+  ],
+  [
+    "the sign-up page has a form for the sign-up endpoint",
+    () => request("/auth/signup"),
+    {
+      status: 200,
+      includes: [
+        'action="/api/auth/signup" method="POST"',
+        'name="email"',
+        'name="password"',
+        'name="confirmPassword"',
+      ],
+    },
+  ],
+  ["the dashboard of the starter is gone", () => request("/dashboard"), { status: 404 }],
   ["sets redirects anonymous user", () => request("/sets"), { status: 302, location: "/auth/signin" }],
   ["create set rejects anonymous user", () => createSet("anonymous"), { status: 302, location: "/auth/signin" }],
   [
@@ -175,12 +201,67 @@ const steps = [
     { status: 302, location: "/auth/signin" },
   ],
   ["deleting a set rejects anonymous user", () => deleteSet(missingSetId), { status: 302, location: "/auth/signin" }],
-  ["signup creates account A", () => signUp(accountA), { status: 302, location: "/auth/confirm-email" }],
-  ["signin rejects wrong password", () => signIn(accountA, "wrong"), { status: 302, location: "/auth/signin?error=" }],
-  ["signin accepts correct password", () => signIn(accountA), { status: 302, locationIs: "/" }],
-  ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
+  [
+    "signup rejects a short password",
+    () => signUp(accountA, "abc"),
+    { status: 302, locationIs: authError("signup", "Hasło musi mieć co najmniej 6 znaków.") },
+  ],
+  [
+    "signup rejects two different passwords",
+    () => signUp(accountA, password, "different"),
+    { status: 302, locationIs: authError("signup", "Hasła nie są takie same.") },
+  ],
+  [
+    "signup without a form is an ordinary error",
+    () => request("/api/auth/signup", { method: "POST" }),
+    { status: 302, locationIs: authError("signup", "Podaj adres e-mail.") },
+  ],
+  [
+    "signup explains an address that Supabase refuses",
+    () => signUp({ email: `smoke-${run}@example..com` }),
+    { status: 302, locationIs: authError("signup", "Podaj poprawny adres e-mail.") },
+  ],
+  ["signup creates account A and opens its sets", () => signUp(accountA), { status: 302, locationIs: "/sets" }],
+  [
+    "account A is signed in right after signup",
+    () => request("/sets"),
+    { status: 200, includes: ["Nie masz jeszcze żadnego zestawu.", accountA.email] },
+  ],
+  ["home sends a signed-in user to the sets", () => request("/"), { status: 302, locationIs: "/sets" }],
+  [
+    "the sign-in page sends a signed-in user to the sets",
+    () => request("/auth/signin"),
+    { status: 302, locationIs: "/sets" },
+  ],
+  [
+    "the sign-up page sends a signed-in user to the sets",
+    () => request("/auth/signup"),
+    { status: 302, locationIs: "/sets" },
+  ],
+  ["account A signs out", signOut, { status: 302, locationIs: "/" }],
+  [
+    "signup rejects an address already taken",
+    () => signUp(accountA),
+    { status: 302, locationIs: authError("signup", "Konto z tym adresem już istnieje. Zaloguj się.") },
+  ],
+  [
+    "signin rejects wrong password",
+    () => signIn(accountA, "wrong"),
+    { status: 302, locationIs: authError("signin", "Nieprawidłowy e-mail lub hasło.") },
+  ],
+  [
+    "the sign-in page shows the error",
+    () => request(authError("signin", "Nieprawidłowy e-mail lub hasło.")),
+    { status: 200, includes: ['role="alert"', "Nieprawidłowy e-mail lub hasło."] },
+  ],
+  ["signin opens the sets", () => signIn(accountA), { status: 302, locationIs: "/sets" }],
   ["account A creates a set", () => createSet(accountA.setName), { status: 302, locationIs: "/sets" }],
-  ["account A sees its set", readSetIdA, { status: 200, includes: [accountA.setName, `href="/sets/`] }],
+  [
+    // Without no-store the browser's "back" button shows the sets after signing out.
+    "account A sees its set, not kept by the browser",
+    readSetIdA,
+    { status: 200, cacheControl: "private, no-store", includes: [accountA.setName, `href="/sets/`] },
+  ],
   [
     "account A previews a pasted list",
     () => pasteWords(setIdA, "preview", pastedList),
@@ -338,10 +419,9 @@ const steps = [
     () => request(`/sets/${setIdA}?renamed=1`),
     { status: 200, includes: [renamedSetA, "Nazwa zapisana."], excludes: [accountA.setName] },
   ],
-  ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
-  ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
-  ["signup creates account B", () => signUp(accountB), { status: 302, location: "/auth/confirm-email" }],
-  ["signin accepts account B", () => signIn(accountB), { status: 302, locationIs: "/" }],
+  ["signout clears session", signOut, { status: 302, locationIs: "/" }],
+  ["the sets are closed after signout", () => request("/sets"), { status: 302, location: "/auth/signin" }],
+  ["signup creates account B", () => signUp(accountB), { status: 302, locationIs: "/sets" }],
   ["account B creates a set", () => createSet(accountB.setName), { status: 302, locationIs: "/sets" }],
   [
     // Account B must see its own set (the list works) and must not see account A's set (row level security works).
@@ -406,8 +486,8 @@ const steps = [
     () => deleteSet(setIdA),
     { status: 302, locationIs: "/sets?deleted=gone" },
   ],
-  ["signout clears session of account B", () => request("/api/auth/signout", { method: "POST" }), { status: 302 }],
-  ["account A signs in again", () => signIn(accountA), { status: 302, locationIs: "/" }],
+  ["signout clears session of account B", signOut, { status: 302, locationIs: "/" }],
+  ["account A signs in again", () => signIn(accountA), { status: 302, locationIs: "/sets" }],
   [
     "the set of account A kept its name, words and progress",
     () => request(`/sets/${setIdA}`),
@@ -470,6 +550,9 @@ function check(actual, expected) {
   }
   if (expected.locationIs !== undefined && actual.location !== expected.locationIs) {
     problems.push(`location exactly ${expected.locationIs}`);
+  }
+  if (expected.cacheControl !== undefined && actual.cacheControl !== expected.cacheControl) {
+    problems.push(`Cache-Control: ${expected.cacheControl}`);
   }
   for (const text of expected.includes ?? []) {
     if (!actual.body.includes(text)) problems.push(`body containing "${text}"`);

@@ -1,7 +1,9 @@
 import { defineMiddleware } from "astro:middleware";
 import { createClient } from "@/lib/supabase";
 
-const PROTECTED_ROUTES = ["/dashboard", "/sets"];
+const PROTECTED_ROUTES = ["/sets"];
+/** Pages with nothing to offer a signed-in learner; they lead to the sets instead. */
+const GUEST_ROUTES = ["/", "/auth/signin", "/auth/signup", "/auth/confirm-email"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const supabase = createClient(context.request.headers, context.cookies);
@@ -21,6 +23,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!context.locals.user) {
       return context.redirect("/auth/signin");
     }
+    const response = await next();
+    // Without this the "back" button shows the learner's sets after signing out. Only for pages opened by address:
+    // going back to the result of a form would otherwise end in the browser's "document expired" page.
+    if (context.request.method === "GET") {
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+    return response;
+  }
+
+  if (context.locals.user && GUEST_ROUTES.includes(pathname.replace(/(.)\/$/, "$1"))) {
+    return context.redirect("/sets");
   }
 
   return next();

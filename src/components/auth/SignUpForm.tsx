@@ -1,64 +1,34 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Mail, Lock, UserPlus } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
-
-const MIN_PASSWORD_LENGTH = 6;
+import { useFormErrors } from "@/components/hooks/useFormErrors";
+import { MIN_PASSWORD_LENGTH, confirmationError, emailError, newPasswordError } from "@/lib/auth-rules";
 
 interface Props {
   serverError?: string | null;
 }
 
 export default function SignUpForm({ serverError }: Props) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordLength, setPasswordLength] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
+  const { errors, clearError, handleSubmit } = useFormErrors(
+    ["email", "password", "confirmPassword"],
+    ({ email, password, confirmPassword }) => ({
+      email: emailError(email),
+      password: newPasswordError(password),
+      confirmPassword: confirmationError(password, confirmPassword),
+    }),
+  );
 
-  function validate() {
-    const next: typeof errors = {};
-
-    if (!email.trim()) {
-      next.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next.email = "Enter a valid email address";
-    }
-
-    if (!password) {
-      next.password = "Password is required";
-    } else if (password.length < MIN_PASSWORD_LENGTH) {
-      next.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-    }
-
-    if (!confirmPassword) {
-      next.confirmPassword = "Please confirm your password";
-    } else if (password !== confirmPassword) {
-      next.confirmPassword = "Passwords do not match";
-    }
-
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  }
-
-  function clearError(field: keyof typeof errors) {
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
-  }
-
-  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
-    if (!validate()) {
-      e.preventDefault();
-    }
-  }
-
+  const missing = MIN_PASSWORD_LENGTH - passwordLength;
   const passwordHint =
-    !errors.password && password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? (
+    passwordLength > 0 && missing > 0 ? (
       <p className="mt-1 text-xs text-blue-100/50">
-        {MIN_PASSWORD_LENGTH - password.length} more character
-        {MIN_PASSWORD_LENGTH - password.length !== 1 ? "s" : ""} needed
+        Brakuje jeszcze {missing} {missing === 1 ? "znaku" : "znaków"}.
       </p>
     ) : undefined;
 
@@ -67,27 +37,26 @@ export default function SignUpForm({ serverError }: Props) {
       <FormField
         id="email"
         type="email"
-        label="Email"
-        value={email}
-        onChange={(v) => {
-          setEmail(v);
+        label="Adres e-mail"
+        onInput={() => {
           clearError("email");
         }}
-        placeholder="you@example.com"
+        placeholder="np. anna@example.com"
+        autoComplete="email"
         error={errors.email}
         icon={<Mail className="size-4" />}
       />
 
       <FormField
         id="password"
-        label="Password"
+        label="Hasło"
         type={showPassword ? "text" : "password"}
-        value={password}
-        onChange={(v) => {
-          setPassword(v);
+        onInput={(value) => {
+          setPasswordLength(value.length);
           clearError("password");
         }}
-        placeholder="Min. 6 characters"
+        placeholder={`Co najmniej ${MIN_PASSWORD_LENGTH} znaków`}
+        autoComplete="new-password"
         error={errors.password}
         hint={passwordHint}
         icon={<Lock className="size-4" />}
@@ -103,15 +72,12 @@ export default function SignUpForm({ serverError }: Props) {
 
       <FormField
         id="confirmPassword"
-        name="confirmPassword"
-        label="Confirm password"
+        label="Powtórz hasło"
         type={showConfirmPassword ? "text" : "password"}
-        value={confirmPassword}
-        onChange={(v) => {
-          setConfirmPassword(v);
+        onInput={() => {
           clearError("confirmPassword");
         }}
-        placeholder="Re-enter your password"
+        autoComplete="new-password"
         error={errors.confirmPassword}
         icon={<Lock className="size-4" />}
         endContent={
@@ -126,9 +92,7 @@ export default function SignUpForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating account..." icon={<UserPlus className="size-4" />}>
-        Create account
-      </SubmitButton>
+      <SubmitButton icon={<UserPlus className="size-4" />}>Załóż konto</SubmitButton>
     </form>
   );
 }
