@@ -1,7 +1,7 @@
 ---
 change_id: account-path-to-sets
 title: Ścieżka konta do zestawów
-status: plan_reviewed
+status: implementing
 created: 2026-12-23
 updated: 2026-12-23
 archived_at: null

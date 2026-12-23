@@ -231,14 +231,14 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 #### Automated
 
-- [ ] 1.1 Lint przechodzi: `npm run lint`
-- [ ] 1.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Lint przechodzi: `npm run lint`
+- [x] 1.2 Sprawdzanie typów przechodzi: `npx astro check`
 
 #### Manual
 
-- [ ] 1.3 Rejestracja i logowanie kończą się na `/sets`, wylogowanie na stronie głównej
-- [ ] 1.4 Przy włączonym potwierdzaniu adresu rejestracja prowadzi do „Sprawdź skrzynkę”
-- [ ] 1.5 Odświeżona w middleware sesja przeżywa przekierowanie
+- [x] 1.3 Rejestracja i logowanie kończą się na `/sets`, wylogowanie na stronie głównej
+- [x] 1.4 Przy włączonym potwierdzaniu adresu rejestracja prowadzi do „Sprawdź skrzynkę”
+- [x] 1.5 Odświeżona w middleware sesja przeżywa przekierowanie
 
 ### Phase 2: Ekrany po polsku
 
