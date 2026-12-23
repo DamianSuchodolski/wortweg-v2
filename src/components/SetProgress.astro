@@ -43,11 +43,9 @@ const values =
     <dl class="grid grid-cols-2 gap-4">
       {values.map((value) => (
         <div>
-          <dt class="text-sm text-blue-100/80">
-            {value.label}
-            <span class="block text-xs text-blue-100/60">{value.hint}</span>
-          </dt>
-          <dd class="mt-1 font-semibold">{value.text}</dd>
+          <dt class="text-sm text-blue-100/80">{value.label}</dt>
+          <dd class="font-semibold">{value.text}</dd>
+          <dd class="text-xs text-blue-100/60">{value.hint}</dd>
         </div>
       ))}
     </dl>

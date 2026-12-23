@@ -85,6 +85,11 @@ const germanFor = { pies: "der Hund", kot: "die Katze", okno: "das Fenster", st�
 let question = { wordId: "", answerCount: "", polish: "" };
 let setIdB = "";
 
+// Account A answers four words, one of them wrong, so "start" and "teraz" are both 3 of 4: the value occurs twice.
+const PROGRESS_HINT = "Postęp pojawi się po pierwszej odpowiedzi w sesji.";
+const PROGRESS_VALUE = "75% (3 z 4)";
+const ANSWERED_ALL = "Odpowiedziano na 4 z 4 słówek.";
+
 async function readQuestion() {
   const response = await request(`/sets/${setIdA}/session`);
   question = {
@@ -179,6 +184,11 @@ const steps = [
     },
   ],
   [
+    "the set shows no progress before the first answer",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: [PROGRESS_HINT], excludes: ["Odpowiedziano na"] },
+  ],
+  [
     // The question shows only the Polish meaning: the German answer must not be anywhere in the page.
     "account A starts a review session",
     readQuestion,
@@ -204,9 +214,14 @@ const steps = [
   ["account A answers the third word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
   ["account A answers the fourth word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
   [
-    "the session ends when every word is answered",
+    "the session ends with the progress of the set",
     () => request(`/sets/${setIdA}/session`),
-    { status: 200, includes: ["Na dziś koniec."] },
+    { status: 200, includes: ["Na dziś koniec.", ANSWERED_ALL], count: [[PROGRESS_VALUE, 2]] },
+  ],
+  [
+    "the set page shows the same progress",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: [ANSWERED_ALL], excludes: [PROGRESS_HINT], count: [[PROGRESS_VALUE, 2]] },
   ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
@@ -223,7 +238,7 @@ const steps = [
   [
     "account B cannot open the set of account A",
     () => request(`/sets/${setIdA}`),
-    { status: 404, excludes: ["der Hund"] },
+    { status: 404, excludes: ["der Hund", "Odpowiedziano na"] },
   ],
   [
     "account B cannot add words to the set of account A",
@@ -233,7 +248,7 @@ const steps = [
   [
     "account B cannot open the session of account A",
     () => request(`/sets/${setIdA}/session`),
-    { status: 404, excludes: ["Do powtórki"] },
+    { status: 404, excludes: ["Do powtórki", "Odpowiedziano na"] },
   ],
   [
     "account B cannot answer in the session of account A",
