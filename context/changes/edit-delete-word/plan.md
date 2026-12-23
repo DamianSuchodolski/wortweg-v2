@@ -258,10 +258,10 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
-- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — 6bff06d
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — 6bff06d
+- [x] 3.3 Lint przechodzi: `npm run lint` — 6bff06d
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check` — 6bff06d
 
 ### Phase 4: Wydanie
 
