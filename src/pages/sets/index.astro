@@ -6,11 +6,12 @@ import { createClient } from "@/lib/supabase";
 import type { WordSet } from "@/types";
 
 const formError = Astro.url.searchParams.get("error");
-const deletedMessages: Record<string, string> = {
-  "1": "Zestaw usunięty.",
-  gone: "Tego zestawu już nie ma na Twojej liście.",
-};
-const deletedMessage = deletedMessages[Astro.url.searchParams.get("deleted") ?? ""];
+// A Map, not an object: "?deleted=valueOf" would find an inherited function in an object and break the page.
+const deletedMessages = new Map([
+  ["1", "Zestaw usunięty."],
+  ["gone", "Tego zestawu już nie ma na Twojej liście."],
+]);
+const deletedMessage = deletedMessages.get(Astro.url.searchParams.get("deleted") ?? "");
 
 let sets: WordSet[] = [];
 let loadError: string | null = null;

@@ -33,7 +33,7 @@ let word: Word | null = null;
 let notFound: "set" | "word" | null = null;
 let loadError: string | null = null;
 let formError: string | null = null;
-let invalidField: "german" | "polish" | null = null;
+let invalidField: "german" | "polish" | "both" | null = null;
 let deleteError: string | null = null;
 let german = "";
 let polish = "";
@@ -101,6 +101,7 @@ if (!isUuid(id)) {
             const result = await updateWord(supabase, set.id, word.id, parsed.data);
             if (result.duplicate) {
               formError = "Ta para już jest w zestawie.";
+              invalidField = "both";
             } else if (result.error) {
               formError = "Nie udało się zapisać słówka. Spróbuj ponownie.";
             } else if (!result.found) {
@@ -122,6 +123,9 @@ if (notFound) {
 } else if (loadError) {
   Astro.response.status = 500;
 }
+
+const germanInvalid = invalidField === "german" || invalidField === "both";
+const polishInvalid = invalidField === "polish" || invalidField === "both";
 
 const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300";
 const linkClass =
@@ -179,8 +183,8 @@ const inputClass =
               autocapitalize="off"
               spellcheck="false"
               value={german}
-              aria-invalid={invalidField === "german" ? "true" : undefined}
-              aria-describedby={invalidField === "german" ? "form-error" : undefined}
+              aria-invalid={germanInvalid ? "true" : undefined}
+              aria-describedby={germanInvalid ? "form-error" : undefined}
               class:list={cn(inputClass, "mb-4")}
             />
             <label for="polish" class="mb-1 block text-sm text-blue-100/80">
@@ -195,8 +199,8 @@ const inputClass =
               autocomplete="off"
               autocapitalize="off"
               value={polish}
-              aria-invalid={invalidField === "polish" ? "true" : undefined}
-              aria-describedby={invalidField === "polish" ? "form-error" : undefined}
+              aria-invalid={polishInvalid ? "true" : undefined}
+              aria-describedby={polishInvalid ? "form-error" : undefined}
               class:list={cn(inputClass, "mb-2")}
             />
             <p class="mb-4 text-xs text-blue-100/60">Poprawka nie zmienia postępu ani terminu powtórki.</p>

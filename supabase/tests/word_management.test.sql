@@ -1,6 +1,6 @@
 -- Correcting and deleting words (roadmap S-08): own words only, both sides of the pair only, progress kept.
 begin;
-select plan(25);
+select plan(26);
 
 insert into auth.users (id, email)
 values
@@ -119,6 +119,13 @@ select throws_ok(
 reset role;
 select is(pg_temp.history('eeeeeeee-0000-4000-8000-000000000012'), '', 'progress and answers of the deleted word are gone');
 select isnt(pg_temp.history('eeeeeeee-0000-4000-8000-000000000011'), '', 'the other word keeps its history');
+
+-- A policy "with check" raises the same error as a missing column grant, so the grant itself is checked here.
+select is(
+  (select string_agg(column_name, ',' order by column_name) from information_schema.column_privileges
+   where table_schema = 'public' and table_name = 'words' and privilege_type = 'UPDATE' and grantee = 'authenticated'),
+  'german,polish', 'learners can change only the two sides of a word'
+);
 
 select * from finish();
 rollback;

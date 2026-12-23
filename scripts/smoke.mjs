@@ -286,7 +286,11 @@ const steps = [
   [
     "correcting a word rejects a pair already in the set",
     () => wordPage({ intent: "save", german: "Der  HUND", polish: "Pies" }),
-    { status: 200, includes: ["Ta para już jest w zestawie."] },
+    {
+      status: 200,
+      includes: ["Ta para już jest w zestawie."],
+      count: [['aria-describedby="form-error"', 2]],
+    },
   ],
   [
     "account A corrects a word",
@@ -302,6 +306,17 @@ const steps = [
       excludes: ["die Katze</span>"],
       matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s],
     },
+  ],
+  [
+    // Names every JavaScript object inherits: a message looked up in a plain object would be a function.
+    "an unknown message in the address changes nothing on the set page",
+    () => request(`/sets/${setIdA}?word=valueOf`),
+    { status: 200, includes: ["Słówka (4)", "Ustawienia zestawu"], excludes: ['role="status"'] },
+  ],
+  [
+    "an unknown message in the address changes nothing on the list",
+    () => request("/sets?deleted=valueOf"),
+    { status: 200, includes: [accountA.setName], excludes: ['role="status"'] },
   ],
   [
     "the set page has the rename form and the delete link",
@@ -378,6 +393,8 @@ const steps = [
     () => request(`/sets/${setIdB}/words/${wordIdA}`),
     { status: 404, includes: ["Nie znaleziono słówka."], excludes: ["Hauskatze"] },
   ],
+  // The steps above stop at the page: account B does not even see the set. The policies on words themselves are
+  // checked without the page in supabase/tests/word_management.test.sql.
   // What these attempts did to the set is checked below, when account A opens it again.
   [
     "account B cannot rename the set of account A",

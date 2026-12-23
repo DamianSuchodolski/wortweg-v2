@@ -40,15 +40,16 @@ const isGet = Astro.request.method === "GET";
 const renamed = isGet && Astro.url.searchParams.get("renamed") === "1";
 const renameError = isGet ? Astro.url.searchParams.get("error") : null;
 
-const statusMessages: Record<string, string> = {
-  saved: "Słówko zapisane.",
-  deleted: "Słówko usunięte.",
-  gone: "Tego słówka już nie ma w zestawie.",
-};
+// A Map, not an object: "?word=valueOf" would find an inherited function in an object and break the page.
+const statusMessages = new Map([
+  ["saved", "Słówko zapisane."],
+  ["deleted", "Słówko usunięte."],
+  ["gone", "Tego słówka już nie ma w zestawie."],
+]);
 const statusMessage = renamed
   ? "Nazwa zapisana."
   : isGet
-    ? statusMessages[Astro.url.searchParams.get("word") ?? ""]
+    ? statusMessages.get(Astro.url.searchParams.get("word") ?? "")
     : undefined;
 
 let set: WordSet | null = null;
@@ -388,13 +389,16 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
                     <span class="min-w-0 break-words">
                       <span lang="de">{word.german}</span> — {word.polish}
                     </span>
-                    <a
-                      href={`/sets/${set.id}/words/${word.id}`}
-                      aria-label={`Edytuj: ${word.german}`}
-                      class="shrink-0 rounded text-sm leading-6 text-purple-300 hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
-                    >
-                      Edytuj
-                    </a>
+                    {/* Not next to a preview, like the settings below: leaving would drop the pasted list. */}
+                    {mode !== "preview" && (
+                      <a
+                        href={`/sets/${set.id}/words/${word.id}`}
+                        aria-label={`Edytuj: ${word.german}`}
+                        class="shrink-0 rounded text-sm leading-6 text-purple-300 hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+                      >
+                        Edytuj
+                      </a>
+                    )}
                   </li>
                 ))}
               </ol>
