@@ -85,6 +85,11 @@ const germanFor = { pies: "der Hund", kot: "die Katze", okno: "das Fenster", st�
 let question = { wordId: "", answerCount: "", polish: "" };
 let setIdB = "";
 
+// Account A answers four words, one of them wrong, so "start" and "teraz" are both 3 of 4: the value occurs twice.
+const PROGRESS_HINT = "Postęp pojawi się po pierwszej odpowiedzi w sesji.";
+const PROGRESS_VALUE = "75% (3 z 4)";
+const ANSWERED_ALL = "Odpowiedziano na 4 z 4 słówek.";
+
 async function readQuestion() {
   const response = await request(`/sets/${setIdA}/session`);
   question = {
@@ -95,15 +100,21 @@ async function readQuestion() {
   return response;
 }
 
-const answer = (setId, text) =>
+const answer = (setId, text, answerCount = question.answerCount) =>
   request(`/sets/${setId}/session`, {
     method: "POST",
-    form: { word_id: question.wordId, answer_count: question.answerCount, answer: text },
+    form: { word_id: question.wordId, answer_count: answerCount, answer: text },
   });
 
 async function answerNextCorrectly() {
   await readQuestion();
   return answer(setIdA, germanFor[question.polish] ?? "unknown");
+}
+
+// A mistake on the last word, answered correctly before: "teraz" drops and "start" stays, so the two values differ.
+async function failLastWord() {
+  await answer(setIdA, "falsch", "1");
+  return request(`/sets/${setIdA}`);
 }
 
 async function readSetIdB() {
@@ -114,7 +125,8 @@ async function readSetIdB() {
 
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
 // "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
-// `count: [[text, n], ...]` requires each text to occur exactly n times in the body.
+// `matches` checks it against regular expressions, `count: [[text, n], ...]` requires each text to occur exactly n
+// times in it.
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -179,6 +191,11 @@ const steps = [
     },
   ],
   [
+    "the set shows no progress before the first answer",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: [PROGRESS_HINT], excludes: ["Odpowiedziano na"] },
+  ],
+  [
     // The question shows only the Polish meaning: the German answer must not be anywhere in the page.
     "account A starts a review session",
     readQuestion,
@@ -204,9 +221,19 @@ const steps = [
   ["account A answers the third word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
   ["account A answers the fourth word", answerNextCorrectly, { status: 200, includes: ["Poprawnie"] }],
   [
-    "the session ends when every word is answered",
+    "the session ends with the progress of the set",
     () => request(`/sets/${setIdA}/session`),
-    { status: 200, includes: ["Na dziś koniec."] },
+    { status: 200, includes: ["Na dziś koniec.", ANSWERED_ALL], count: [[PROGRESS_VALUE, 2]] },
+  ],
+  [
+    "the set page shows the same progress",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: [ANSWERED_ALL], excludes: [PROGRESS_HINT], count: [[PROGRESS_VALUE, 2]] },
+  ],
+  [
+    "a later mistake lowers teraz but not start",
+    failLastWord,
+    { status: 200, matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s] },
   ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
@@ -223,7 +250,7 @@ const steps = [
   [
     "account B cannot open the set of account A",
     () => request(`/sets/${setIdA}`),
-    { status: 404, excludes: ["der Hund"] },
+    { status: 404, excludes: ["der Hund", "Odpowiedziano na"] },
   ],
   [
     "account B cannot add words to the set of account A",
@@ -233,7 +260,7 @@ const steps = [
   [
     "account B cannot open the session of account A",
     () => request(`/sets/${setIdA}/session`),
-    { status: 404, excludes: ["Do powtórki"] },
+    { status: 404, excludes: ["Do powtórki", "Odpowiedziano na"] },
   ],
   [
     "account B cannot answer in the session of account A",
@@ -263,6 +290,9 @@ function check(actual, expected) {
   }
   for (const text of expected.excludes ?? []) {
     if (actual.body.includes(text)) problems.push(`body without "${text}"`);
+  }
+  for (const pattern of expected.matches ?? []) {
+    if (!pattern.test(actual.body)) problems.push(`body matching ${pattern}`);
   }
   for (const [text, times] of expected.count ?? []) {
     const found = actual.body.split(text).length - 1;

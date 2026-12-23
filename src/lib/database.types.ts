@@ -124,6 +124,11 @@ isOneToOne: false
 { Args: { "p_set_id": string }; Returns: {
               "answer_count": number,"due_count": number,"new_count": number,"polish": string,"word_id": string
             }[]
+                           },
+"set_progress":
+{ Args: { "p_set_id": string }; Returns: {
+              "answered_count": number,"now_count": number,"start_count": number,"total_count": number
+            }[]
                            }
           }
           Enums: {
