@@ -40,7 +40,7 @@ Reguły pól i komunikaty trafiają do jednego modułu bez zależności od Supab
 
 ## Critical Implementation Details
 
-- **Wylogowanie:** strona główna odsyła zalogowanego do `/sets`, więc nieudane wylogowanie skończy się na zestawach. To prawidłowe, bo sesja nadal trwa, ale przyczyna musi trafić do logu.
+- **Wylogowanie:** biblioteka usuwa ciasteczka także wtedy, gdy Supabase zwróci błąd, więc uczeń zawsze kończy wylogowany; przyczyna musi trafić do logu.
 - **Log:** do Workers Logs trafia tylko kod i status błędu, nigdy adres e-mail.
 
 ## Phase 1: Przekierowania i reguły konta
@@ -226,6 +226,7 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 ## Odstępstwa od planu
 
 - **„Wstecz” po wylogowaniu (faza 2):** przeglądarka pokazywała zestawy z pamięci. Strony ucznia otwierane adresem mają teraz `Cache-Control: private, no-store`.
+- **Po przeglądzie:** wylogowanie wysyła też `Clear-Site-Data: "cache"` (strony z formularzy), a formularze konta czytają dane z pól zamiast ze stanu Reacta. Szczegóły w `reviews/impl-review.md`.
 
 ## Progress
 

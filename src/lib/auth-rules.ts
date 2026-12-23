@@ -35,6 +35,8 @@ const AUTH_MESSAGES = new Map([
   ["user_already_exists", "Konto z tym adresem już istnieje. Zaloguj się."],
   ["email_exists", "Konto z tym adresem już istnieje. Zaloguj się."],
   ["email_address_invalid", "Podaj poprawny adres e-mail."],
+  // Also covers a password that is too long, but that is checked before Supabase is asked.
+  ["validation_failed", "Podaj poprawny adres e-mail."],
   ["weak_password", "Hasło jest za słabe. Wybierz inne."],
   ["email_not_confirmed", "Najpierw potwierdź adres e-mail — link jest w wiadomości od nas."],
   ["over_request_rate_limit", "Za dużo prób. Odczekaj kilka minut i spróbuj ponownie."],

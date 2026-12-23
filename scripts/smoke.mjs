@@ -159,7 +159,24 @@ const steps = [
     () => request("/"),
     { status: 200, includes: ["Wortweg", 'lang="pl"', 'href="/auth/signup"'], excludes: ["Astro Starter"] },
   ],
-  ["the sign-in page renders", () => request("/auth/signin"), { status: 200, includes: ["Zaloguj się"] }],
+  [
+    "the sign-in page has a form for the sign-in endpoint",
+    () => request("/auth/signin"),
+    { status: 200, includes: ['action="/api/auth/signin" method="POST"', 'name="email"', 'name="password"'] },
+  ],
+  [
+    "the sign-up page has a form for the sign-up endpoint",
+    () => request("/auth/signup"),
+    {
+      status: 200,
+      includes: [
+        'action="/api/auth/signup" method="POST"',
+        'name="email"',
+        'name="password"',
+        'name="confirmPassword"',
+      ],
+    },
+  ],
   ["the dashboard of the starter is gone", () => request("/dashboard"), { status: 404 }],
   ["sets redirects anonymous user", () => request("/sets"), { status: 302, location: "/auth/signin" }],
   ["create set rejects anonymous user", () => createSet("anonymous"), { status: 302, location: "/auth/signin" }],
@@ -198,6 +215,11 @@ const steps = [
     "signup without a form is an ordinary error",
     () => request("/api/auth/signup", { method: "POST" }),
     { status: 302, locationIs: authError("signup", "Podaj adres e-mail.") },
+  ],
+  [
+    "signup explains an address that Supabase refuses",
+    () => signUp({ email: `smoke-${run}@example..com` }),
+    { status: 302, locationIs: authError("signup", "Podaj poprawny adres e-mail.") },
   ],
   ["signup creates account A and opens its sets", () => signUp(accountA), { status: 302, locationIs: "/sets" }],
   [

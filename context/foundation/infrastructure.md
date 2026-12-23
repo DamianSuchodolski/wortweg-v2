@@ -22,14 +22,14 @@ Odpowiedzi z wywiadu: brak trwałych połączeń; priorytet — minimalny koszt;
 
 Stan na 2026-12-22, na podstawie dokumentacji dostawców. Żadna platforma nie odpadła na twardych filtrach.
 
-| Platforma | CLI-first | Managed/Serverless | Dokumentacja czytelna dla agenta | Stabilne API wdrożeniowe | MCP / Integracja | Suma |
-|---|---|---|---|---|---|---|
-| Cloudflare Workers | Pass | Pass | Pass | Pass | Pass | 5 Pass |
-| Vercel | Pass | Pass | Pass | Pass | Pass | 5 Pass |
-| Render | Partial | Pass | Pass | Pass | Pass | 4 Pass, 1 Partial |
-| Netlify | Partial | Pass | Pass | Partial | Pass | 3 Pass, 2 Partial |
-| Railway | Partial | Pass | Pass | Partial | Pass | 3 Pass, 2 Partial |
-| Fly.io | Pass | Partial | Pass | Partial | Partial | 2 Pass, 3 Partial |
+| Platforma          | CLI-first | Managed/Serverless | Dokumentacja czytelna dla agenta | Stabilne API wdrożeniowe | MCP / Integracja | Suma              |
+| ------------------ | --------- | ------------------ | -------------------------------- | ------------------------ | ---------------- | ----------------- |
+| Cloudflare Workers | Pass      | Pass               | Pass                             | Pass                     | Pass             | 5 Pass            |
+| Vercel             | Pass      | Pass               | Pass                             | Pass                     | Pass             | 5 Pass            |
+| Render             | Partial   | Pass               | Pass                             | Pass                     | Pass             | 4 Pass, 1 Partial |
+| Netlify            | Partial   | Pass               | Pass                             | Partial                  | Pass             | 3 Pass, 2 Partial |
+| Railway            | Partial   | Pass               | Pass                             | Partial                  | Pass             | 3 Pass, 2 Partial |
+| Fly.io             | Pass      | Partial            | Pass                             | Partial                  | Partial          | 2 Pass, 3 Partial |
 
 - **Cloudflare Workers** — `wrangler deploy`, `wrangler rollback`, `wrangler tail`, `wrangler secret`; `llms.txt` i markdown każdej strony; serwer MCP pod `mcp.cloudflare.com` (status GA nie jest podany w dokumentacji; starsze serwery observability/bindings/builds są wycofane). Darmowy plan: 100 000 żądań dziennie, 10 ms CPU na żądanie, 50 podżądań na żądanie. Smart Placement jest w becie. Cloudflare Pages nie jest wycofane, ale nowe projekty mają startować na Workers, a adapter Astro porzucił Pages w wersji 13.
 - **Vercel** — `@astrojs/vercel` 12 obsługuje Astro 7; `vercel deploy --prod`, `vercel rollback`, `vercel env`; MCP pod `mcp.vercel.com`. Hobby jest darmowy i pozwala ustawić region `fra1`. Słabości: rollback na Hobby cofa tylko do poprzedniego wdrożenia, `vercel logs` to zapytanie o okno czasu z retencją 1 godziny, a ograniczenie do użytku niekomercyjnego nie zostało potwierdzone w oficjalnym źródle. Wymaga wymiany adaptera.
@@ -85,18 +85,19 @@ Pierwsze wdrożenie przechodzi, ale pod nazwą `10x-astro-starter`, bo nikt nie 
 
 ## Risk Register
 
-| Risk | Source | Likelihood | Impact | Mitigation |
-|---|---|---|---|---|
-| Przekroczenie 10 ms CPU na żądanie | Devil's advocate | M | H | Po pierwszym wdrożeniu sprawdzić czas CPU logowania, sesji i ekranu postępu w Workers Logs; przy wartościach bliskich limitu przejść na plan $5/mies. |
-| Polecenia z dokumentacji adaptera 15 / CLI `cf` użyte w projekcie na adapterze 14 | Research finding | H | M | Trzymać się wrangler 4 i `wrangler.jsonc`; migrację do adaptera 15 zrobić jako osobną, zaplanowaną zmianę po terminie. |
-| Podgląd wersji działa na produkcyjnej bazie i sekretach | Devil's advocate | M | H | Nie używać podglądów do testów zapisujących dane; zmiany dotykające danych sprawdzać na lokalnym Supabase. |
-| Rollback kodu przy już zastosowanej migracji | Pre-mortem | M | H | Migracje zgodne wstecz: najpierw dodanie, usunięcie dopiero w kolejnym wdrożeniu. |
-| Sekrety ustawione w GitHubie, a nie w Workerze | Pre-mortem | M | H | Po wdrożeniu uruchomić `npm run smoke` z `BASE_URL` produkcji; `npx wrangler secret list` przed pierwszym wdrożeniem. |
-| Wdrożenie pod nazwą szablonu | Unknown unknowns | H | L | Zmienić `name` w `wrangler.jsonc` na `wortweg-v2` (`wortweg` zajmuje stary Worker na tym samym koncie) przed pierwszym wdrożeniem. |
-| Maile potwierdzające nie dochodzą przy grupowej rejestracji | Pre-mortem (nieobjęte badaniem) | M | H | Sprawdzić limit nadawcy Supabase; zdecydować o własnym SMTP albo wyłączeniu potwierdzenia e-mail. |
-| Projekt Supabase uśpiony po okresie bez aktywności | Unknown unknowns (nieobjęte badaniem) | M | M | Sprawdzić zasady darmowego planu Supabase przed przerwą w zajęciach. |
-| Rozbieżność `tech-stack.md` z repozytorium (Pages, `main`) | Research finding | H | L | Traktować ten plik jako nadrzędny w sprawie platformy i gałęzi; poprawić wpisy przy najbliższej zmianie `tech-stack.md`. |
-| Token wdrożeniowy bez uprawnień do KV | Unknown unknowns | M | L | Pierwsze wdrożenie wykonać ręcznie po `wrangler login`; token dla CI tworzyć z uprawnieniami Workers i KV. |
+| Risk                                                                                                 | Source                                | Likelihood | Impact | Mitigation                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Przekroczenie 10 ms CPU na żądanie                                                                   | Devil's advocate                      | M          | H      | Po pierwszym wdrożeniu sprawdzić czas CPU logowania, sesji i ekranu postępu w Workers Logs; przy wartościach bliskich limitu przejść na plan $5/mies. |
+| Polecenia z dokumentacji adaptera 15 / CLI `cf` użyte w projekcie na adapterze 14                    | Research finding                      | H          | M      | Trzymać się wrangler 4 i `wrangler.jsonc`; migrację do adaptera 15 zrobić jako osobną, zaplanowaną zmianę po terminie.                                |
+| Podgląd wersji działa na produkcyjnej bazie i sekretach                                              | Devil's advocate                      | M          | H      | Nie używać podglądów do testów zapisujących dane; zmiany dotykające danych sprawdzać na lokalnym Supabase.                                            |
+| Rollback kodu przy już zastosowanej migracji                                                         | Pre-mortem                            | M          | H      | Migracje zgodne wstecz: najpierw dodanie, usunięcie dopiero w kolejnym wdrożeniu.                                                                     |
+| Sekrety ustawione w GitHubie, a nie w Workerze                                                       | Pre-mortem                            | M          | H      | Po wdrożeniu uruchomić `npm run smoke` z `BASE_URL` produkcji; `npx wrangler secret list` przed pierwszym wdrożeniem.                                 |
+| Wdrożenie pod nazwą szablonu                                                                         | Unknown unknowns                      | H          | L      | Zmienić `name` w `wrangler.jsonc` na `wortweg-v2` (`wortweg` zajmuje stary Worker na tym samym koncie) przed pierwszym wdrożeniem.                    |
+| Maile potwierdzające nie dochodzą przy grupowej rejestracji                                          | Pre-mortem (nieobjęte badaniem)       | M          | H      | Sprawdzić limit nadawcy Supabase; zdecydować o własnym SMTP albo wyłączeniu potwierdzenia e-mail.                                                     |
+| Wspólny limit logowań i rejestracji: Supabase liczy je po adresie IP, a wszystkie wychodzą z Workera | Przegląd S-06                         | M          | H      | Przed grupową rejestracją podnieść limity „sign ups and sign ins” i „token refreshes” w Supabase (Authentication → Rate Limits).                      |
+| Projekt Supabase uśpiony po okresie bez aktywności                                                   | Unknown unknowns (nieobjęte badaniem) | M          | M      | Sprawdzić zasady darmowego planu Supabase przed przerwą w zajęciach.                                                                                  |
+| Rozbieżność `tech-stack.md` z repozytorium (Pages, `main`)                                           | Research finding                      | H          | L      | Traktować ten plik jako nadrzędny w sprawie platformy i gałęzi; poprawić wpisy przy najbliższej zmianie `tech-stack.md`.                              |
+| Token wdrożeniowy bez uprawnień do KV                                                                | Unknown unknowns                      | M          | L      | Pierwsze wdrożenie wykonać ręcznie po `wrangler login`; token dla CI tworzyć z uprawnieniami Workers i KV.                                            |
 
 ## Getting Started
 
@@ -111,6 +112,7 @@ Polecenia sprawdzone względem wersji w repozytorium: `@astrojs/cloudflare` 14.4
 ## Out of Scope
 
 The following were not evaluated in this research:
+
 - Docker image configuration
 - CI/CD pipeline setup
 - Production-scale architecture (multi-region, HA, DR)
