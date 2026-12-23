@@ -100,15 +100,21 @@ async function readQuestion() {
   return response;
 }
 
-const answer = (setId, text) =>
+const answer = (setId, text, answerCount = question.answerCount) =>
   request(`/sets/${setId}/session`, {
     method: "POST",
-    form: { word_id: question.wordId, answer_count: question.answerCount, answer: text },
+    form: { word_id: question.wordId, answer_count: answerCount, answer: text },
   });
 
 async function answerNextCorrectly() {
   await readQuestion();
   return answer(setIdA, germanFor[question.polish] ?? "unknown");
+}
+
+// A mistake on the last word, answered correctly before: "teraz" drops and "start" stays, so the two values differ.
+async function failLastWord() {
+  await answer(setIdA, "falsch", "1");
+  return request(`/sets/${setIdA}`);
 }
 
 async function readSetIdB() {
@@ -119,7 +125,8 @@ async function readSetIdB() {
 
 // Expectations: `location` matches by prefix, `locationIs` must match exactly (a failed form post redirects to
 // "/sets?error=...", which a prefix match on "/sets" would wrongly accept), `includes` / `excludes` check the body,
-// `count: [[text, n], ...]` requires each text to occur exactly n times in the body.
+// `matches` checks it against regular expressions, `count: [[text, n], ...]` requires each text to occur exactly n
+// times in it.
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -223,6 +230,11 @@ const steps = [
     () => request(`/sets/${setIdA}`),
     { status: 200, includes: [ANSWERED_ALL], excludes: [PROGRESS_HINT], count: [[PROGRESS_VALUE, 2]] },
   ],
+  [
+    "a later mistake lowers teraz but not start",
+    failLastWord,
+    { status: 200, matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s] },
+  ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -278,6 +290,9 @@ function check(actual, expected) {
   }
   for (const text of expected.excludes ?? []) {
     if (actual.body.includes(text)) problems.push(`body without "${text}"`);
+  }
+  for (const pattern of expected.matches ?? []) {
+    if (!pattern.test(actual.body)) problems.push(`body matching ${pattern}`);
   }
   for (const [text, times] of expected.count ?? []) {
     const found = actual.body.split(text).length - 1;

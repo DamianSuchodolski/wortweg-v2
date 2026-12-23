@@ -192,13 +192,15 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 ## Database tests
 
-The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session; `set_progress`: progress of a set). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function:
+The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session; `set_progress`: progress of a set). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function.
+
+Progress has two values, both counted only from the words already answered: "start" is the share of words whose first answer was correct, "teraz" the share of mastered words (the last answer scheduled the next review at least 7 days ahead, or no answer has ever been wrong).
+
+Run the tests with:
 
 ```bash
 npx supabase test db
 ```
-
-Progress has two values, both counted only from the words already answered: "start" is the share of words whose first answer was correct, "teraz" the share of mastered words (the last answer scheduled the next review at least 7 days ahead, or no answer has ever been wrong).
 
 It needs the local Supabase running. On Windows, if pulling the `pg_prove` image fails on `docker-credential-desktop`, point Docker at an empty config for that command: `DOCKER_CONFIG=<folder with config.json containing {}> DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine npx supabase test db`.
 

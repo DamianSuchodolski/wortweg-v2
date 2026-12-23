@@ -262,7 +262,7 @@ Najpierw baza, potem kod, na końcu pomiar czasu procesora.
 
 ## Performance Considerations
 
-Jedno dodatkowe wywołanie RPC na stronę zestawu (równolegle z listą słówek) i jedno na ekran końca sesji. Agregacja działa na indeksie `word_progress (set_id, due_on)` i `words (set_id, created_at, position)`.
+Jedno dodatkowe wywołanie RPC na stronę zestawu (równolegle z listą słówek) i jedno na ekran końca sesji. Zapytanie używa indeksu `words (set_id, created_at, position)` i klucza głównego `word_progress (word_id)`.
 
 ## Migration Notes
 
@@ -310,10 +310,10 @@ Migracja addytywna (jedna funkcja). Wycofanie: wdrożenie poprzedniego kodu, pot
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
-- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — f99c31d
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — f99c31d
+- [x] 3.3 Lint przechodzi: `npm run lint` — f99c31d
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check` — f99c31d
 
 ### Phase 4: Wydanie
 

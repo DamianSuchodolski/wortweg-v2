@@ -1,6 +1,6 @@
 -- "Start" and "teraz" of a word set (roadmap S-04).
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email)
 values ('33333333-3333-4333-8333-333333333333', 'progress-a@example.com');
@@ -67,6 +67,13 @@ update public.word_progress set interval_days = 6
 where word_id = 'cccccccc-0000-4000-8000-000000000012';
 set local role authenticated;
 select is(pg_temp.progress('cccccccc-0000-4000-8000-000000000001'), array[4, 2, 1, 0], 'interval of 6 days after a mistake is not mastered');
+
+-- Progress follows the word, not its own copy of set_id: the set of a word is words.set_id, as in session_next.
+reset role;
+update public.word_progress set set_id = 'cccccccc-0000-4000-8000-000000000002'
+where word_id = 'cccccccc-0000-4000-8000-000000000012';
+set local role authenticated;
+select is(pg_temp.progress('cccccccc-0000-4000-8000-000000000001'), array[4, 2, 1, 0], 'words are chosen by words.set_id, not by word_progress.set_id');
 
 -- Another set of the same learner is counted on its own.
 select is(pg_temp.progress('cccccccc-0000-4000-8000-000000000002'), array[1, 0, 0, 0], 'answers in one set do not change another set');
