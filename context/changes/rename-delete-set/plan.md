@@ -235,6 +235,7 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 - **README:** tabela tras obejmuje tylko strony (tworzenia zestawu też w niej nie ma), więc dopisano stronę usuwania i zmianę nazwy, a endpointów nie.
 - **Podwójne usunięcie:** zamiast `/sets?error=…` przekierowanie na `/sets?deleted=gone` i neutralny komunikat `role="status"`, bo czerwony błąd obok formularza tworzenia sugerował niepowodzenie (przegląd implementacji, F5).
 - **Ustawienia zestawu a podgląd listy:** sekcja nie pokazuje się obok podglądu wklejonej listy, bo zapis nazwy przeładowałby stronę i skasował wklejony tekst (F4).
+- **Wydanie (2026-12-23):** test dymny na produkcji 58/58; w `wrangler tail` 27 zapisanych żądań, wszystkie `ok`, bez wyjątków (tail pokazuje tylko część ruchu). Konta testowe usunięte.
 
 ## Progress
 
@@ -278,10 +279,10 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks` — 4bf601f
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `allow_rename_delete_word_sets`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów
-- [ ] 4.4 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `allow_rename_delete_word_sets`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie — 4bf601f
+- [x] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów — 4bf601f
+- [x] 4.4 Konta testowe z przebiegu na produkcji są usunięte — 4bf601f
