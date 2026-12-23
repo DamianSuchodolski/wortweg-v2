@@ -30,7 +30,10 @@ export interface RejectedLine {
   reason: RejectionReason;
 }
 
-/** Next question of a review session (`session_next`); word fields are null when nothing is left for today. */
+/**
+ * Next question of a review session (`session_next`); word fields are null when nothing is left for today.
+ * `new_count` is what is left of today's pool of new words, not all words without an answer.
+ */
 export interface SessionNext {
   word_id: string | null;
   polish: string | null;

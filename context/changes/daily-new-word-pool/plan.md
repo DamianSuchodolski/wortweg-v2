@@ -195,25 +195,25 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 4b3637a
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db` — 4b3637a
 
 #### Manual
 
-- [x] 1.3 Nowe testy są czerwone na poprzedniej wersji funkcji
-- [x] 1.4 Uprawnienia funkcji bez zmian: `authenticated` tak, `anon` nie
+- [x] 1.3 Nowe testy są czerwone na poprzedniej wersji funkcji — 4b3637a
+- [x] 1.4 Uprawnienia funkcji bez zmian: `authenticated` tak, `anon` nie — 4b3637a
 
 ### Phase 2: Strona sesji
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Sesja na 12 słówkach kończy się po 10 z informacją o 2 pozostałych; ekran czytelny przy 375 px w Chromium i Firefoksie
+- [x] 2.4 Sesja na 12 słówkach kończy się po 10 z informacją o 2 pozostałych; ekran czytelny przy 375 px w Chromium i Firefoksie
 
 ### Phase 3: Test dymny i dokumentacja
 
