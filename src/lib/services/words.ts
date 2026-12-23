@@ -130,3 +130,70 @@ export async function addWords(
     error: null,
   };
 }
+
+/** One word of this set, or null when it does not exist, is in another set or belongs to someone else. */
+export async function getWord(
+  supabase: Client,
+  setId: string,
+  wordId: string,
+): Promise<{ data: Word | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from("words")
+    .select("id, german, polish")
+    .eq("id", wordId)
+    .eq("set_id", setId)
+    .maybeSingle();
+
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error("words: get failed", error);
+    return { data: null, error: error.message };
+  }
+  return { data, error: null };
+}
+
+const UNIQUE_VIOLATION = "23505";
+
+/**
+ * Corrects both sides of a pair; the progress of the word stays as it was. `duplicate` means that the set already
+ * has the new pair, `found: false` that nothing was changed because the word is not there.
+ */
+export async function updateWord(
+  supabase: Client,
+  setId: string,
+  wordId: string,
+  pair: { german: string; polish: string },
+): Promise<{ found: boolean; duplicate: boolean; error: string | null }> {
+  const { data, error } = await supabase
+    .from("words")
+    .update({ german: pair.german, polish: pair.polish })
+    .eq("id", wordId)
+    .eq("set_id", setId)
+    .select("id");
+
+  if (error?.code === UNIQUE_VIOLATION) {
+    return { found: true, duplicate: true, error: null };
+  }
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error("words: update failed", error);
+    return { found: false, duplicate: false, error: error.message };
+  }
+  return { found: data.length > 0, duplicate: false, error: null };
+}
+
+/** Deletes a word; its progress and answers go with it through foreign keys. */
+export async function deleteWord(
+  supabase: Client,
+  setId: string,
+  wordId: string,
+): Promise<{ found: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("words").delete().eq("id", wordId).eq("set_id", setId).select("id");
+
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.error("words: delete failed", error);
+    return { found: false, error: error.message };
+  }
+  return { found: data.length > 0, error: null };
+}

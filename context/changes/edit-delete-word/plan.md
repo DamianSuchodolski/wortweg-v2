@@ -231,28 +231,28 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 9c8d210
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db` — 9c8d210
 
 #### Manual
 
-- [x] 1.3 Uprawnienia to `update` tylko na `german` i `polish` oraz `delete`, bez `anon`
-- [x] 1.4 Po celowym zepsuciu polityk testy konta B są czerwone, po przywróceniu zielone
+- [x] 1.3 Uprawnienia to `update` tylko na `german` i `polish` oraz `delete`, bez `anon` — 9c8d210
+- [x] 1.4 Po celowym zepsuciu polityk testy konta B są czerwone, po przywróceniu zielone — 9c8d210
 
 ### Phase 2: Strona słówka
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Poprawka zmienia słówko na liście i nie zmienia postępu; Enter w polu zapisuje
-- [ ] 2.5 Puste i powtórzone słówko dają komunikat, a wpisany tekst zostaje
-- [ ] 2.6 Usunięcie wraca do zestawu z komunikatem; słówko otwarte w sesji w drugiej karcie daje „Nie znaleziono słówka.”
-- [ ] 2.7 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy 100 znakach bez spacji
+- [x] 2.4 Poprawka zmienia słówko na liście i nie zmienia postępu; Enter w polu zapisuje
+- [x] 2.5 Puste i powtórzone słówko dają komunikat, a wpisany tekst zostaje
+- [x] 2.6 Usunięcie wraca do zestawu z komunikatem; słówko otwarte w sesji w drugiej karcie daje „Nie znaleziono słówka.”
+- [x] 2.7 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy 100 znakach bez spacji
 
 ### Phase 3: Test dymny i dokumentacja
 

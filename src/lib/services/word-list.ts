@@ -34,7 +34,7 @@ export function splitLines(text: string): string[] {
  * Turns control characters into spaces (so the chr(31) pair separator cannot occur inside a side), collapses
  * every whitespace run to one space, then trims; case is kept.
  */
-function normalizeSide(value: string): string {
+export function normalizeSide(value: string): string {
   return value
     .replace(/\p{Cc}/gu, " ")
     .replace(/\s+/g, " ")
@@ -55,7 +55,7 @@ export function isFormatRejection(reason: RejectionReason): boolean {
 }
 
 /** Length in characters as Postgres char_length counts them (code points, not UTF-16 units). */
-function charLength(value: string): number {
+export function charLength(value: string): number {
   return Array.from(value).length;
 }
 
