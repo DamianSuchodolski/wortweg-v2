@@ -110,7 +110,7 @@ _Wniosek:_ zmiana jednej reguły grozi przypadkową zmianą innej, a wyliczania 
 
 _Dowód (próba na lokalnej bazie, wycofana):_ to samo słówko przyjęło cztery odpowiedzi jednego dnia. Po błędzie i trzech poprawnych odstęp doszedł do 15 dni, więc `set_progress` policzył je jako opanowane. Po wykorzystaniu puli funkcja przyjęła też jedenaste nowe słówko.
 
-_Wniosek:_ zwykłe klikanie do tego nie prowadzi, bo strona pokazuje tylko słówka na dziś, a stary formularz zatrzymuje licznik. Trzeba wysłać własne żądanie, a uczeń zmienia wtedy tylko swój postęp. To luka w regule, nie w bezpieczeństwie danych.
+_Wniosek:_ zwykłe klikanie do tego nie prowadzi, bo strona pokazuje tylko słówka na dziś, a stary formularz zatrzymuje licznik. Trzeba wysłać własne żądanie, a uczeń zmienia wtedy tylko swój postęp. To luka w regule, nie w bezpieczeństwie danych. Dla puli to świadoma decyzja z planu S-05, dla terminu decyzji nie znaleziono.
 
 ### D3. Te same wartości zapisane w dwóch językach
 

@@ -41,8 +41,8 @@ last_updated_by: Claude Opus 5.6
 ### K2. Zapis nie sprawdza terminu ani puli
 
 - **Obecny kształt (dowód):** warunek „na dziś” i liczba 10 są tylko w `session_next` (`20261223095519_limit_daily_new_words.sql:35-51`).
-- **Skąd taki kształt:** _nieznane_. Przegląd S-03 zauważył brak sprawdzania terminu (F1), ale naprawił tylko skutek, czyli przepełnienie odstępu.
-- **Wykonalność:** średnia. Testy bazy odpowiadają na to samo słówko kilka razy jednego dnia, więc trzeba by przesuwać w nich termin. Do ustalenia jest też, co zobaczy uczeń, który otworzył pytanie przed północą.
+- **Skąd taki kształt:** dla puli **świadome**: plan S-05 wyklucza pilnowanie jej w `answer_word`, bo obejść ją może tylko ręcznie przygotowane żądanie i dotyczy to nauki jednego ucznia. Dla terminu _nieznane_: przegląd S-03 (F1) wspomina o braku sprawdzania, ale naprawił tylko skutek, czyli przepełnienie odstępu.
+- **Wykonalność:** średnia. Testy bazy odpowiadają na to samo słówko kilka razy jednego dnia, więc trzeba by przesuwać w nich termin.
 - **Zatrzymanie:** to pytanie o regułę biznesową, a nie o układ kodu. Trafia do analizy domeny (M4L5).
 
 ### K3. Logika wklejania w stronie zestawu
@@ -81,7 +81,7 @@ last_updated_by: Claude Opus 5.6
 
 - **Dziś → cel:** jedna funkcja od wszystkiego → `answer_word` pilnuje dostępu i zapisu, a woła dwie małe funkcje: jedna ocenia odpowiedź, druga wylicza następny termin.
 - **Dlaczego pierwsze miejsce:** to najważniejsza reguła aplikacji i największe ryzyko z mapy. Koszt jest mały, bo podpis funkcji się nie zmienia. Terminy będzie można sprawdzać samymi liczbami, bez zakładania ucznia i słówka.
-- **Zasięg:** jedna nowa migracja i testy bazy. Kod aplikacji i typy bez zmian.
+- **Zasięg:** jedna nowa migracja i testy bazy. Kod aplikacji bez zmian; w generowanym `src/lib/database.types.ts` przybędą dwa wpisy (poprawione przy planowaniu: wcześniej „typy bez zmian”).
 - **Ścieżka:** testy porównawcze → nowe funkcje → podmiana treści `answer_word` → pełne testy → produkcja.
 - **Pierwszy krok:** zapisać w teście bazy obecne wyniki dla szerokiego zestawu odpowiedzi i stanów, żeby po zmianie porównać je jeden do jednego.
 - **Ryzyko:** migracja trafia na bazę produkcyjną, a pomyłka zmieni terminy uczniów. Stąd test porównawczy przed zmianą.
