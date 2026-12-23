@@ -1,6 +1,6 @@
 -- Renaming and deleting word sets (roadmap S-07): own sets only, name only, and everything in a deleted set goes.
 begin;
-select plan(22);
+select plan(21);
 
 insert into auth.users (id, email)
 values
@@ -92,7 +92,6 @@ select is_empty(
   $$delete from public.word_sets where id = 'dddddddd-0000-4000-8000-000000000001' returning id$$,
   'deleting the same set again finds nothing'
 );
-select throws_ok($$delete from public.words$$, '42501', null, 'A still cannot delete single words');
 select throws_ok($$delete from public.word_progress$$, '42501', null, 'A still cannot delete progress');
 
 reset role;

@@ -231,13 +231,13 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
 
 #### Manual
 
-- [ ] 1.3 Uprawnienia to `update` tylko na `german` i `polish` oraz `delete`, bez `anon`
-- [ ] 1.4 Po celowym zepsuciu polityk testy konta B są czerwone, po przywróceniu zielone
+- [x] 1.3 Uprawnienia to `update` tylko na `german` i `polish` oraz `delete`, bez `anon`
+- [x] 1.4 Po celowym zepsuciu polityk testy konta B są czerwone, po przywróceniu zielone
 
 ### Phase 2: Strona słówka
 
