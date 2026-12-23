@@ -39,16 +39,16 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 ## At a glance
 
-| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status   |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
-| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done     |
-| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done     |
-| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done     |
-| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done     |
-| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed |
-| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed |
-| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done     |
-| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed |
+| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status      |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | ----------- |
+| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done        |
+| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done        |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done        |
+| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done        |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed    |
+| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed    |
+| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done        |
+| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | in-progress |
 
 ## Streams
 
@@ -178,9 +178,9 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Parallel with:** S-03, S-04, S-05, S-06, S-07
 - **Blockers:** —
 - **Unknowns:**
-  - Czy poprawka słówka zachowuje historię odpowiedzi i termin powtórki? PRD odnotował zarzut „poprawka unieważnia historię odpowiedzi” bez rozstrzygnięcia. — Owner: autor. Block: no.
+  - Czy poprawka słówka zachowuje historię odpowiedzi i termin powtórki? PRD odnotował zarzut „poprawka unieważnia historię odpowiedzi” bez rozstrzygnięcia. — Owner: autor. Block: no. Rozstrzygnięte 2026-12-23: tak, poprawka nie zmienia postępu ani terminu.
 - **Risk:** Poza ścisłą ścieżką. Usunięcie słówka zmienia „start” i „teraz”; jeśli powstaje równolegle z `S-04`, oba plany muszą przyjąć tę samą regułę.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 

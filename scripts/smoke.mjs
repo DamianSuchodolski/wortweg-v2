@@ -66,7 +66,19 @@ const pastedList = [
 ].join("\n");
 const raceList = "das Fenster ; okno\nder Tisch ; stół";
 
-// Expectations are written before the id is known, so it is replaced with "ID" in the response.
+// The word that account A corrects and later deletes. Its first answer was wrong, so without it "start" is 3 of 3.
+let wordIdA = "";
+const KATZE_LINK = /die Katze<\/span>.*?\/words\/([0-9a-f-]{36})"/s;
+const wordPage = (form) =>
+  request(`/sets/${setIdA}/words/${wordIdA}`, form ? { method: "POST", form } : { method: "GET" });
+
+async function openWordA() {
+  const set = await request(`/sets/${setIdA}`);
+  wordIdA = KATZE_LINK.exec(set.body)?.[1] ?? "";
+  return wordPage();
+}
+
+// Expectations are written before the ids are known, so they are replaced in the response.
 const withoutSetId = (response) => ({
   ...response,
   location: response.location.replaceAll(setIdA, "ID"),
@@ -153,6 +165,11 @@ const steps = [
     { status: 302, location: "/auth/signin" },
   ],
   [
+    "word page redirects anonymous user",
+    () => request(`/sets/${missingSetId}/words/${missingSetId}`),
+    { status: 302, location: "/auth/signin" },
+  ],
+  [
     "renaming a set rejects anonymous user",
     () => renameSet(missingSetId, "anonymous"),
     { status: 302, location: "/auth/signin" },
@@ -201,8 +218,8 @@ const steps = [
     {
       status: 200,
       count: [
-        ["das Fenster", 1],
-        ["der Tisch", 1],
+        ['<span lang="de">das Fenster</span>', 1],
+        ['<span lang="de">der Tisch</span>', 1],
       ],
     },
   ],
@@ -252,6 +269,55 @@ const steps = [
     { status: 200, matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s] },
   ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
+  [
+    "the word page shows the word in two separate forms",
+    openWordA,
+    {
+      status: 200,
+      includes: ['value="die Katze"', 'value="kot"', 'name="intent" value="save"', 'name="intent" value="delete"'],
+      matches: [/<form method="POST"[^>]*>.*value="save".*<\/form>.*<form method="POST"[^>]*>.*value="delete"/s],
+    },
+  ],
+  [
+    "correcting a word rejects an empty side and keeps the typed text",
+    () => wordPage({ intent: "save", german: "  ", polish: "kotek" }),
+    { status: 200, includes: ["Podaj słówko niemieckie.", 'value="kotek"'] },
+  ],
+  [
+    "correcting a word rejects a pair already in the set",
+    () => wordPage({ intent: "save", german: "Der  HUND", polish: "Pies" }),
+    {
+      status: 200,
+      includes: ["Ta para już jest w zestawie."],
+      count: [['aria-describedby="form-error"', 2]],
+    },
+  ],
+  [
+    "account A corrects a word",
+    async () => withoutSetId(await wordPage({ intent: "save", german: " die  Hauskatze ", polish: "kot" })),
+    { status: 302, locationIs: "/sets/ID?word=saved" },
+  ],
+  [
+    "the set shows the corrected word and the same progress",
+    () => request(`/sets/${setIdA}?word=saved`),
+    {
+      status: 200,
+      includes: ["Słówko zapisane.", '<span lang="de">die Hauskatze</span>', "Słówka (4)"],
+      excludes: ["die Katze</span>"],
+      matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s],
+    },
+  ],
+  [
+    // Names every JavaScript object inherits: a message looked up in a plain object would be a function.
+    "an unknown message in the address changes nothing on the set page",
+    () => request(`/sets/${setIdA}?word=valueOf`),
+    { status: 200, includes: ["Słówka (4)", "Ustawienia zestawu"], excludes: ['role="status"'] },
+  ],
+  [
+    "an unknown message in the address changes nothing on the list",
+    () => request("/sets?deleted=valueOf"),
+    { status: 200, includes: [accountA.setName], excludes: ['role="status"'] },
+  ],
   [
     "the set page has the rename form and the delete link",
     async () => withoutSetId(await request(`/sets/${setIdA}`)),
@@ -314,7 +380,22 @@ const steps = [
     () => request(`/sets/${setIdA}/delete`),
     { status: 404, excludes: [renamedSetA, "Usuń na stałe"] },
   ],
-  // What these two attempts did to the set is checked below, when account A opens it again.
+  ["account B cannot open a word of account A", () => wordPage(), { status: 404, excludes: ["Hauskatze"] }],
+  [
+    "account B cannot correct a word of account A",
+    () => wordPage({ intent: "save", german: "x", polish: "x" }),
+    { status: 404, excludes: ["Hauskatze"] },
+  ],
+  ["account B cannot delete a word of account A", () => wordPage({ intent: "delete" }), { status: 404 }],
+  [
+    // Its own set, but the word of account A: the address alone must not reach the word.
+    "account B cannot open a word of account A through its own set",
+    () => request(`/sets/${setIdB}/words/${wordIdA}`),
+    { status: 404, includes: ["Nie znaleziono słówka."], excludes: ["Hauskatze"] },
+  ],
+  // The steps above stop at the page: account B does not even see the set. The policies on words themselves are
+  // checked without the page in supabase/tests/word_management.test.sql.
+  // What these attempts did to the set is checked below, when account A opens it again.
   [
     "account B cannot rename the set of account A",
     async () => withoutSetId(await renameSet(setIdA, "Taken over")),
@@ -330,8 +411,29 @@ const steps = [
   [
     "the set of account A kept its name, words and progress",
     () => request(`/sets/${setIdA}`),
-    { status: 200, includes: [renamedSetA, "Słówka (4)", "50% (2 z 4)"] },
+    { status: 200, includes: [renamedSetA, "Słówka (4)", "50% (2 z 4)", ">die Hauskatze</span> — kot"] },
   ],
+  [
+    "account A deletes a word",
+    async () => withoutSetId(await wordPage({ intent: "delete" })),
+    { status: 302, locationIs: "/sets/ID?word=deleted" },
+  ],
+  [
+    "the set no longer shows or counts the deleted word",
+    () => request(`/sets/${setIdA}?word=deleted`),
+    {
+      status: 200,
+      includes: ["Słówko usunięte.", "Słówka (3)"],
+      excludes: ["Hauskatze"],
+      matches: [/>Start<.*100% \(3 z 3\).*>Teraz<.*67% \(2 z 3\)/s],
+    },
+  ],
+  [
+    "deleting the word again finds nothing",
+    async () => withoutSetId(await wordPage({ intent: "delete" })),
+    { status: 302, locationIs: "/sets/ID?word=gone" },
+  ],
+  ["the deleted word has no page", () => wordPage(), { status: 404, includes: ["Nie znaleziono słówka."] }],
   [
     "the delete page names the set and its words",
     async () => withoutSetId(await request(`/sets/${setIdA}/delete`)),
@@ -339,7 +441,7 @@ const steps = [
       status: 200,
       includes: [
         renamedSetA,
-        "Słówka w zestawie: 4",
+        "Słówka w zestawie: 3",
         "Usuń na stałe",
         '<form method="POST" action="/api/sets/ID/delete"',
       ],
@@ -348,7 +450,7 @@ const steps = [
   [
     "opening the delete page deletes nothing",
     () => request(`/sets/${setIdA}`),
-    { status: 200, includes: ["Słówka (4)"] },
+    { status: 200, includes: ["Słówka (3)"] },
   ],
   ["account A deletes its set", () => deleteSet(setIdA), { status: 302, locationIs: "/sets?deleted=1" }],
   [

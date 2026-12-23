@@ -92,13 +92,19 @@ select is_empty(
   $$delete from public.word_sets where id = 'dddddddd-0000-4000-8000-000000000001' returning id$$,
   'deleting the same set again finds nothing'
 );
-select throws_ok($$delete from public.words$$, '42501', null, 'A still cannot delete single words');
 select throws_ok($$delete from public.word_progress$$, '42501', null, 'A still cannot delete progress');
 
 reset role;
 select is(pg_temp.word_rows('dddddddd-0000-4000-8000-000000000011'), array[0, 0, 0]::bigint[], 'word, progress and answers of the deleted set are gone');
 select is(pg_temp.word_rows('dddddddd-0000-4000-8000-000000000021'), array[1, 1, 1]::bigint[], 'the other set of A keeps its word, progress and answer');
 select is((select count(*) from public.word_sets where user_id = '44444444-4444-4444-8444-444444444444'), 1::bigint, 'one set of A is left');
+
+-- A policy "with check" raises the same error as a missing column grant, so the grant itself is checked here.
+select is(
+  (select string_agg(column_name, ',' order by column_name) from information_schema.column_privileges
+   where table_schema = 'public' and table_name = 'word_sets' and privilege_type = 'UPDATE' and grantee = 'authenticated'),
+  'name', 'learners can change only the name of a set'
+);
 
 select * from finish();
 rollback;

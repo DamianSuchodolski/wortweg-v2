@@ -34,11 +34,23 @@ const pasteSchema = z.object({
 
 type PreviewRow = { kind: "recognized"; line: RecognizedLine } | { kind: "rejected"; line: RejectedLine };
 
-// Messages from the rename endpoint. Only on GET: the paste form posts to the same address, query included,
+// Messages after renaming the set or changing a word. Only on GET: the paste form posts to the same address, query included,
 // and would show them again next to its own result.
 const isGet = Astro.request.method === "GET";
 const renamed = isGet && Astro.url.searchParams.get("renamed") === "1";
 const renameError = isGet ? Astro.url.searchParams.get("error") : null;
+
+// A Map, not an object: "?word=valueOf" would find an inherited function in an object and break the page.
+const statusMessages = new Map([
+  ["saved", "Słówko zapisane."],
+  ["deleted", "Słówko usunięte."],
+  ["gone", "Tego słówka już nie ma w zestawie."],
+]);
+const statusMessage = renamed
+  ? "Nazwa zapisana."
+  : isGet
+    ? statusMessages.get(Astro.url.searchParams.get("word") ?? "")
+    : undefined;
 
 let set: WordSet | null = null;
 let notFound = false;
@@ -209,12 +221,12 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
               {renameError}
             </p>
           ) : (
-            renamed && (
+            statusMessage && (
               <p
                 role="status"
                 class="mb-6 rounded-lg border border-green-500/30 bg-green-900/30 px-3 py-2 text-sm text-green-300"
               >
-                Nazwa zapisana.
+                {statusMessage}
               </p>
             )
           )}
@@ -373,8 +385,20 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
             ) : (
               <ol class="space-y-2">
                 {words.map((word) => (
-                  <li class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 break-words">
-                    <span lang="de">{word.german}</span> — {word.polish}
+                  <li class="flex items-start justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-4 py-2">
+                    <span class="min-w-0 break-words">
+                      <span lang="de">{word.german}</span> — {word.polish}
+                    </span>
+                    {/* Not next to a preview, like the settings below: leaving would drop the pasted list. */}
+                    {mode !== "preview" && (
+                      <a
+                        href={`/sets/${set.id}/words/${word.id}`}
+                        aria-label={`Edytuj: ${word.german}`}
+                        class="shrink-0 rounded text-sm leading-6 text-purple-300 hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+                      >
+                        Edytuj
+                      </a>
+                    )}
                   </li>
                 ))}
               </ol>

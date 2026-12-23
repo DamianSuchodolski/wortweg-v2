@@ -1,0 +1,242 @@
+---
+import { z } from "zod";
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { MAX_SIDE_LENGTH, charLength, normalizeSide } from "@/lib/services/word-list";
+import { deleteWord, getWord, getWordSet, updateWord } from "@/lib/services/words";
+import { createClient } from "@/lib/supabase";
+import { cn, isUuid } from "@/lib/utils";
+import type { Word, WordSet } from "@/types";
+
+// Correcting and deleting one word. The page handles its own POST, like the set and session pages, so that after an
+// error the typed text stays in the fields. Saving and deleting are two separate forms: Enter in a text field must
+// save, never delete. Astro's checkOrigin guards page POSTs.
+
+const side = (required: string) =>
+  z
+    .string({ error: required })
+    .transform(normalizeSide)
+    .refine((value) => value !== "", required)
+    .refine(
+      (value) => charLength(value) <= MAX_SIDE_LENGTH,
+      `Słówko i tłumaczenie mogą mieć najwyżej ${MAX_SIDE_LENGTH} znaków.`,
+    );
+
+const wordSchema = z.object({
+  german: side("Podaj słówko niemieckie."),
+  polish: side("Podaj tłumaczenie."),
+});
+const intentSchema = z.enum(["save", "delete"]);
+
+let set: WordSet | null = null;
+let word: Word | null = null;
+let notFound: "set" | "word" | null = null;
+let loadError: string | null = null;
+let formError: string | null = null;
+let invalidField: "german" | "polish" | "both" | null = null;
+let deleteError: string | null = null;
+let german = "";
+let polish = "";
+
+const { id, wordId } = Astro.params;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+if (!isUuid(id)) {
+  notFound = "set";
+} else if (!supabase) {
+  loadError = "Baza danych nie jest skonfigurowana.";
+} else {
+  const [setResult, wordResult] = await Promise.all([
+    getWordSet(supabase, id),
+    isUuid(wordId) ? getWord(supabase, id, wordId) : { data: null, error: null },
+  ]);
+
+  let intent: z.infer<typeof intentSchema> | null = null;
+  let form: FormData | null = null;
+  if (Astro.request.method === "POST") {
+    try {
+      form = await Astro.request.formData();
+      intent = intentSchema.safeParse(form.get("intent")).data ?? null;
+    } catch {
+      // Not a form submission (e.g. a JSON body): handled below like an unknown action.
+    }
+  }
+
+  if (setResult.error || wordResult.error) {
+    loadError = "Nie udało się wczytać słówka. Odśwież stronę.";
+  } else if (!setResult.data) {
+    // Someone else's set looks exactly like a missing one.
+    notFound = "set";
+  } else {
+    set = setResult.data;
+    word = wordResult.data;
+
+    if (!word) {
+      if (intent === "delete" && isUuid(wordId)) {
+        // The second click of a double click, or a word deleted in another tab: what the learner wanted is done.
+        return Astro.redirect(`/sets/${set.id}?word=gone`);
+      }
+      notFound = "word";
+    } else {
+      ({ german, polish } = word);
+
+      if (Astro.request.method === "POST") {
+        if (intent === "delete") {
+          const result = await deleteWord(supabase, set.id, word.id);
+          if (!result.error) {
+            return Astro.redirect(`/sets/${set.id}?word=${result.found ? "deleted" : "gone"}`);
+          }
+          deleteError = "Nie udało się usunąć słówka. Spróbuj ponownie.";
+        } else if (intent === "save" && form) {
+          const typed = { german: form.get("german"), polish: form.get("polish") };
+          german = typeof typed.german === "string" ? typed.german : "";
+          polish = typeof typed.polish === "string" ? typed.polish : "";
+
+          const parsed = wordSchema.safeParse(typed);
+          if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            formError = issue.message;
+            invalidField = issue.path[0] === "polish" ? "polish" : "german";
+          } else {
+            const result = await updateWord(supabase, set.id, word.id, parsed.data);
+            if (result.duplicate) {
+              formError = "Ta para już jest w zestawie.";
+              invalidField = "both";
+            } else if (result.error) {
+              formError = "Nie udało się zapisać słówka. Spróbuj ponownie.";
+            } else if (!result.found) {
+              notFound = "word";
+            } else {
+              return Astro.redirect(`/sets/${set.id}?word=saved`);
+            }
+          }
+        } else {
+          formError = "Nieznana akcja formularza. Odśwież stronę.";
+        }
+      }
+    }
+  }
+}
+
+if (notFound) {
+  Astro.response.status = 404;
+} else if (loadError) {
+  Astro.response.status = 500;
+}
+
+const germanInvalid = invalidField === "german" || invalidField === "both";
+const polishInvalid = invalidField === "polish" || invalidField === "both";
+
+const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300";
+const linkClass =
+  "text-purple-300 transition-colors hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none";
+const inputClass =
+  "w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none";
+---
+
+<Layout title={notFound ? "Nie znaleziono — Wortweg" : "Edycja słówka — Wortweg"} lang="pl">
+  <div class="bg-cosmic min-h-screen p-4 sm:p-8">
+    <Topbar />
+
+    <main class="mx-auto w-full max-w-xl rounded-2xl border border-white/10 bg-white/10 p-6 text-white backdrop-blur-xl sm:p-8">
+      <a href={set ? `/sets/${set.id}` : "/sets"} class:list={cn(linkClass, "mb-4 inline-block text-sm")}>
+        {set ? "← Zestaw" : "← Wszystkie zestawy"}
+      </a>
+
+      {notFound ? (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">
+            {notFound === "set" ? "Nie znaleziono zestawu." : "Nie znaleziono słówka."}
+          </h1>
+          <p class="text-sm text-blue-100/70">
+            {notFound === "set"
+              ? "Zestaw nie istnieje albo nie masz do niego dostępu."
+              : "Słówko nie istnieje albo nie należy do tego zestawu."}
+          </p>
+        </>
+      ) : !set || !word || loadError ? (
+        <p role="alert" class:list={alertClass}>
+          {loadError}
+        </p>
+      ) : (
+        <>
+          <h1 class="mb-6 text-2xl font-bold">Edycja słówka</h1>
+
+          {formError && (
+            <p id="form-error" role="alert" class:list={cn(alertClass, "mb-6")}>
+              {formError}
+            </p>
+          )}
+
+          <form method="POST" class="mb-8">
+            <label for="german" class="mb-1 block text-sm text-blue-100/80">
+              Niemieckie
+            </label>
+            <input
+              id="german"
+              name="german"
+              type="text"
+              lang="de"
+              required
+              maxlength={MAX_SIDE_LENGTH}
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              value={german}
+              aria-invalid={germanInvalid ? "true" : undefined}
+              aria-describedby={germanInvalid ? "form-error" : undefined}
+              class:list={cn(inputClass, "mb-4")}
+            />
+            <label for="polish" class="mb-1 block text-sm text-blue-100/80">
+              Polskie
+            </label>
+            <input
+              id="polish"
+              name="polish"
+              type="text"
+              required
+              maxlength={MAX_SIDE_LENGTH}
+              autocomplete="off"
+              autocapitalize="off"
+              value={polish}
+              aria-invalid={polishInvalid ? "true" : undefined}
+              aria-describedby={polishInvalid ? "form-error" : undefined}
+              class:list={cn(inputClass, "mb-2")}
+            />
+            <p class="mb-4 text-xs text-blue-100/60">Poprawka nie zmienia postępu ani terminu powtórki.</p>
+            <button
+              type="submit"
+              name="intent"
+              value="save"
+              class="w-full rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none sm:w-auto"
+            >
+              Zapisz
+            </button>
+          </form>
+
+          <section class="border-t border-white/10 pt-4" aria-labelledby="delete-heading">
+            <h2 id="delete-heading" class="mb-2 text-lg font-semibold">
+              Usuwanie
+            </h2>
+            <p class="mb-4 text-sm text-blue-100/80">Usuniesz też postęp tego słówka. Tego nie da się cofnąć.</p>
+            {deleteError && (
+              <p role="alert" class:list={cn(alertClass, "mb-4")}>
+                {deleteError}
+              </p>
+            )}
+            <form method="POST">
+              <button
+                type="submit"
+                name="intent"
+                value="delete"
+                class="w-full rounded-lg bg-red-700 px-4 py-2 font-medium text-white transition-colors hover:bg-red-600 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none sm:w-auto"
+              >
+                Usuń słówko
+              </button>
+            </form>
+          </section>
+        </>
+      )}
+    </main>
+  </div>
+</Layout>
