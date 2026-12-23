@@ -53,23 +53,28 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "77777777-7777-4777-8777-777777777777", "role": "authenticated"}';
 
 create temporary table verdicts as
-select c.n, r.quality, r.due_on
+select c.n, r.quality, r.correct, r.due_on
 from cases c
 join case_words w using (n)
 cross join lateral public.answer_word(
   '77777777-0000-4000-8000-000000000001', w.word_id, c.answer, case when c.easiness is null then 0 else 1 end
 ) r;
 
+-- "Correct" means quality 3 or more everywhere: in the verdict, the first answer, the error count and the log.
 select is(
-  (v.quality, p.easiness, p.repetitions, p.interval_days, v.due_on)::text,
+  (v.quality, p.easiness, p.repetitions, p.interval_days, v.due_on,
+    v.correct, p.first_answer_correct, p.wrong_count, a.correct)::text,
   (c.want_quality, c.want_easiness, c.want_repetitions, c.want_interval,
-    (now() at time zone 'Europe/Warsaw')::date + c.want_interval)::text,
+    (now() at time zone 'Europe/Warsaw')::date + c.want_interval,
+    c.want_quality >= 3, c.easiness is not null or c.want_quality >= 3,
+    case when c.want_quality < 3 then 1 else 0 end, c.want_quality >= 3)::text,
   'answer_word: ' || c.name
 )
 from cases c
 join case_words w using (n)
 join verdicts v using (n)
 join public.word_progress p on p.word_id = w.word_id
+join public.word_answers a on a.word_id = w.word_id
 order by c.n;
 
 -- The same cases without a learner, a set or a word.

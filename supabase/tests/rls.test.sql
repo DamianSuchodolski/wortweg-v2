@@ -53,8 +53,8 @@ select throws_ok(
   '42501', null, 'learner cannot insert answers'
 );
 select throws_ok($$select public.answer_base_form('x')$$, '42501', null, 'learner cannot call grading helpers');
-select throws_ok($$select public.answer_quality('x', 'x')$$, '42501', null, 'learner cannot call answer_quality');
-select throws_ok($$select * from public.sm2_next(5::smallint, 2.5, 1, 1)$$, '42501', null, 'learner cannot call sm2_next');
+select throws_ok($$select public.answer_quality('x', 'x')$$, '42501', 'permission denied for function answer_quality', 'learner cannot call answer_quality');
+select throws_ok($$select * from public.sm2_next(5::smallint, 2.5, 1, 1)$$, '42501', 'permission denied for function sm2_next', 'learner cannot call sm2_next');
 
 -- Anonymous visitors cannot call the session functions.
 reset role;

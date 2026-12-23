@@ -1,7 +1,7 @@
 ---
 change_id: refactor-opportunities
 title: Które problemy z analizy przepływu warto naprawić i w jakiej kolejności
-status: implementing
+status: impl_reviewed
 created: 2026-12-23
 updated: 2026-12-23
 archived_at: null

@@ -175,15 +175,15 @@ Dane i tabele się nie zmieniają. Działająca wersja aplikacji współpracuje 
 
 #### Automated
 
-- [x] 2.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 2.2 Testy bazy przechodzą, a przypadki z fazy 1 są niezmienione: `npx supabase test db`
-- [x] 2.3 Lint i typy przechodzą: `npm run lint`, `npx astro check`
-- [x] 2.4 Test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 2.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 7403dba
+- [x] 2.2 Testy bazy przechodzą, a przypadki z fazy 1 są niezmienione: `npx supabase test db` — 7403dba
+- [x] 2.3 Lint i typy przechodzą: `npm run lint`, `npx astro check` — 7403dba
+- [x] 2.4 Test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — 7403dba
 
 #### Manual
 
-- [x] 2.5 Uprawnienia `answer_word` bez zmian: `authenticated` tak, `anon` nie
-- [x] 2.6 W treści `answer_word` nie ma już wzoru łatwości ani wyboru odstępu
+- [x] 2.5 Uprawnienia `answer_word` bez zmian: `authenticated` tak, `anon` nie — 7403dba
+- [x] 2.6 W treści `answer_word` nie ma już wzoru łatwości ani wyboru odstępu — 7403dba
 
 ### Phase 3: Wydanie
 
