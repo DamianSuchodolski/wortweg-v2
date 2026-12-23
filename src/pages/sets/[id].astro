@@ -15,7 +15,7 @@ import {
 } from "@/lib/services/word-list";
 import { addWords, getWordSet, listPairKeys, listWords } from "@/lib/services/words";
 import { createClient } from "@/lib/supabase";
-import { cn } from "@/lib/utils";
+import { cn, isUuid } from "@/lib/utils";
 import type { RecognizedLine, RejectedLine, SetProgress as Progress, Word, WordSet } from "@/types";
 
 // The page handles its own POST instead of an endpoint in src/pages/api/: after saving, the rejected
@@ -32,9 +32,13 @@ const pasteSchema = z.object({
     .refine((value) => value.trim() !== "", TEXT_REQUIRED),
 });
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 type PreviewRow = { kind: "recognized"; line: RecognizedLine } | { kind: "rejected"; line: RejectedLine };
+
+// Messages from the rename endpoint. Only on GET: the paste form posts to the same address, query included,
+// and would show them again next to its own result.
+const isGet = Astro.request.method === "GET";
+const renamed = isGet && Astro.url.searchParams.get("renamed") === "1";
+const renameError = isGet ? Astro.url.searchParams.get("error") : null;
 
 let set: WordSet | null = null;
 let notFound = false;
@@ -54,7 +58,7 @@ const byLineNumber = (a: { lineNumber: number }, b: { lineNumber: number }) => a
 const { id } = Astro.params;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-if (!id || !UUID_PATTERN.test(id)) {
+if (!isUuid(id)) {
   notFound = true;
 } else if (!supabase) {
   loadError = "Baza danych nie jest skonfigurowana.";
@@ -199,6 +203,21 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
           <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold break-words text-transparent">
             {set.name}
           </h1>
+
+          {renameError ? (
+            <p role="alert" class:list={cn(alertClass, "mb-6")}>
+              {renameError}
+            </p>
+          ) : (
+            renamed && (
+              <p
+                role="status"
+                class="mb-6 rounded-lg border border-green-500/30 bg-green-900/30 px-3 py-2 text-sm text-green-300"
+              >
+                Nazwa zapisana.
+              </p>
+            )
+          )}
 
           {words.length > 0 && (
             <a
@@ -361,6 +380,40 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
               </ol>
             )}
           </section>
+
+          <details class="mt-8 border-t border-white/10 pt-4" open={!!renameError}>
+            <summary class="cursor-pointer rounded text-sm text-blue-100/80 hover:text-white focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none">
+              Ustawienia zestawu
+            </summary>
+            <form method="POST" action={`/api/sets/${set.id}/rename`} class="mt-4">
+              <label for="name" class="mb-1 block text-sm text-blue-100/80">
+                Nazwa zestawu
+              </label>
+              <div class="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  maxlength="100"
+                  value={set.name}
+                  class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white transition-colors focus:ring-2 focus:ring-purple-400 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="shrink-0 rounded-lg border border-purple-400/60 px-4 py-2 font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+                >
+                  Zapisz nazwę
+                </button>
+              </div>
+            </form>
+            <a
+              href={`/sets/${set.id}/delete`}
+              class="mt-4 inline-block rounded py-2 text-sm text-red-300 hover:text-red-200 hover:underline focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none"
+            >
+              Usuń zestaw
+            </a>
+          </details>
         </>
       )}
     </main>

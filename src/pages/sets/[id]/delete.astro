@@ -1,0 +1,104 @@
+---
+import Topbar from "@/components/Topbar.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getSetProgress } from "@/lib/services/set-progress";
+import { getWordSet } from "@/lib/services/words";
+import { createClient } from "@/lib/supabase";
+import { cn, isUuid } from "@/lib/utils";
+import type { WordSet } from "@/types";
+
+// Asks before deleting, because the set takes its words and progress with it for good. The page itself changes
+// nothing; the button posts to src/pages/api/sets/[id]/delete.ts.
+
+const deleteError = Astro.url.searchParams.get("error");
+
+let set: WordSet | null = null;
+let notFound = false;
+let loadError: string | null = null;
+let wordCount: number | null = null;
+
+const { id } = Astro.params;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+if (!isUuid(id)) {
+  notFound = true;
+} else if (!supabase) {
+  loadError = "Baza danych nie jest skonfigurowana.";
+} else {
+  const [setResult, progressResult] = await Promise.all([getWordSet(supabase, id), getSetProgress(supabase, id)]);
+  if (setResult.error) {
+    loadError = "Nie udało się wczytać zestawu. Odśwież stronę.";
+  } else if (!setResult.data) {
+    notFound = true;
+  } else {
+    set = setResult.data;
+    // Without the count the warning still says what is lost, so a failed read does not block the page.
+    wordCount = progressResult.data?.total_count ?? null;
+  }
+}
+
+if (notFound) {
+  Astro.response.status = 404;
+} else if (loadError) {
+  Astro.response.status = 500;
+}
+
+const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300";
+---
+
+<Layout title={set ? "Usuwanie zestawu — Wortweg" : "Nie znaleziono zestawu — Wortweg"} lang="pl">
+  <div class="bg-cosmic min-h-screen p-4 sm:p-8">
+    <Topbar />
+
+    <main class="mx-auto w-full max-w-xl rounded-2xl border border-white/10 bg-white/10 p-6 text-white backdrop-blur-xl sm:p-8">
+      {notFound ? (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">Nie znaleziono zestawu.</h1>
+          <p class="text-sm text-blue-100/70">
+            Zestaw nie istnieje albo nie masz do niego dostępu.{" "}
+            <a href="/sets" class="text-purple-300 hover:text-purple-100 hover:underline">
+              Wróć do listy zestawów
+            </a>
+            .
+          </p>
+        </>
+      ) : !set ? (
+        <p role="alert" class:list={alertClass}>
+          {loadError}
+        </p>
+      ) : (
+        <>
+          <h1 class="mb-4 text-2xl font-bold">Usunąć zestaw?</h1>
+          <p class="mb-1 text-lg font-semibold break-words">{set.name}</p>
+          {wordCount !== null && <p class="mb-4 text-sm text-blue-100/80">Słówka w zestawie: {wordCount}</p>}
+          <p class="mb-6 text-sm text-blue-100/80">
+            Usuniesz też słówka i cały postęp tego zestawu. Tego nie da się cofnąć.
+          </p>
+
+          {deleteError && (
+            <p role="alert" class:list={cn(alertClass, "mb-6")}>
+              {deleteError}
+            </p>
+          )}
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <form method="POST" action={`/api/sets/${set.id}/delete`}>
+              <button
+                type="submit"
+                class="w-full rounded-lg bg-red-700 px-4 py-2 font-medium text-white transition-colors hover:bg-red-600 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none"
+              >
+                Usuń na stałe
+              </button>
+            </form>
+            <a
+              href={`/sets/${set.id}`}
+              class="rounded-lg border border-white/20 px-4 py-2 text-center font-medium text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none"
+            >
+              Anuluj
+            </a>
+          </div>
+        </>
+      )}
+    </main>
+  </div>
+</Layout>

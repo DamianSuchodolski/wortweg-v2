@@ -237,26 +237,26 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 093e7ee
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db` — 093e7ee
 
 #### Manual
 
-- [x] 1.3 Uprawnienia w `information_schema` to `update` tylko na `name` oraz `delete`, bez `anon`
+- [x] 1.3 Uprawnienia w `information_schema` to `update` tylko na `name` oraz `delete`, bez `anon` — 093e7ee
 
 ### Phase 2: Zmiana nazwy i strona usuwania
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Zmiana nazwy pokazuje nową nazwę i komunikat, a wklejenie listy zaraz potem nie powtarza „Nazwa zapisana.”
-- [ ] 2.5 Strona usuwania pokazuje nazwę i liczbę słówek; „Anuluj” wraca do zestawu, a „Usuń na stałe” na listę z komunikatem
-- [ ] 2.6 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy nazwie ze 100 znaków bez spacji
+- [x] 2.4 Zmiana nazwy pokazuje nową nazwę i komunikat, a wklejenie listy zaraz potem nie powtarza „Nazwa zapisana.”
+- [x] 2.5 Strona usuwania pokazuje nazwę i liczbę słówek; „Anuluj” wraca do zestawu, a „Usuń na stałe” na listę z komunikatem
+- [x] 2.6 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy nazwie ze 100 znaków bez spacji
 
 ### Phase 3: Test dymny i dokumentacja
 
