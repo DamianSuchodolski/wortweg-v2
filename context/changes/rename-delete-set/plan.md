@@ -237,12 +237,12 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
 
 #### Manual
 
-- [ ] 1.3 Uprawnienia w `information_schema` to `update` tylko na `name` oraz `delete`, bez `anon`
+- [x] 1.3 Uprawnienia w `information_schema` to `update` tylko na `name` oraz `delete`, bez `anon`
 
 ### Phase 2: Zmiana nazwy i strona usuwania
 
