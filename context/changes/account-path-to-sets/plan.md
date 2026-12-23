@@ -223,6 +223,10 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 - Roadmapa: `context/foundation/roadmap.md` (S-06); PRD: FR-001, FR-002, FR-003, Access Control
 - Potwierdzanie adresu na produkcji: `context/deployment/deploy-plan.md`
 
+## Odstępstwa od planu
+
+- **„Wstecz” po wylogowaniu (faza 2):** przeglądarka pokazywała zestawy z pamięci. Strony ucznia otwierane adresem mają teraz `Cache-Control: private, no-store`.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -231,27 +235,27 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 #### Automated
 
-- [x] 1.1 Lint przechodzi: `npm run lint`
-- [x] 1.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Lint przechodzi: `npm run lint` — 64cb614
+- [x] 1.2 Sprawdzanie typów przechodzi: `npx astro check` — 64cb614
 
 #### Manual
 
-- [x] 1.3 Rejestracja i logowanie kończą się na `/sets`, wylogowanie na stronie głównej
-- [x] 1.4 Przy włączonym potwierdzaniu adresu rejestracja prowadzi do „Sprawdź skrzynkę”
-- [x] 1.5 Odświeżona w middleware sesja przeżywa przekierowanie
+- [x] 1.3 Rejestracja i logowanie kończą się na `/sets`, wylogowanie na stronie głównej — 64cb614
+- [x] 1.4 Przy włączonym potwierdzaniu adresu rejestracja prowadzi do „Sprawdź skrzynkę” — 64cb614
+- [x] 1.5 Odświeżona w middleware sesja przeżywa przekierowanie — 64cb614
 
 ### Phase 2: Ekrany po polsku
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Cały przepływ od strony głównej do pierwszego zestawu jest po polsku i czytelny przy 375 px w Chromium i Firefoksie
-- [ ] 2.5 Błędy pól i błędy serwera widać przy formularzu
+- [x] 2.4 Cały przepływ od strony głównej do pierwszego zestawu jest po polsku i czytelny przy 375 px w Chromium i Firefoksie
+- [x] 2.5 Błędy pól i błędy serwera widać przy formularzu
 
 ### Phase 3: Test dymny i README
 

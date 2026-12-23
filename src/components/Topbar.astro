@@ -1,36 +1,35 @@
 ---
 const { user } = Astro.locals;
+const linkClass =
+  "rounded text-purple-300 transition-colors hover:text-purple-100 hover:underline focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:outline-none";
 ---
 
-<div class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80">
+<header class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80">
   {user ? (
     <>
       <span class="min-w-0 break-all text-blue-100/70">{user.email}</span>
-      <div class="flex shrink-0 items-center gap-3">
-        <a href="/sets" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
+      <nav class="flex shrink-0 items-center gap-3">
+        <a href="/sets" class:list={linkClass}>
           Zestawy
         </a>
-        <a href="/dashboard" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
-          Dashboard
-        </a>
         <form method="POST" action="/api/auth/signout">
-          <button type="submit" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
-            Sign out
+          <button type="submit" class:list={linkClass}>
+            Wyloguj się
           </button>
         </form>
-      </div>
+      </nav>
     </>
   ) : (
     <>
-      <span class="text-blue-100/70">Not signed in</span>
-      <div class="flex gap-3">
-        <a href="/auth/signin" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
-          Sign in
+      <span class="font-semibold text-white">Wortweg</span>
+      <nav class="flex shrink-0 items-center gap-3">
+        <a href="/auth/signin" class:list={linkClass}>
+          Zaloguj się
         </a>
-        <a href="/auth/signup" class="text-purple-300 transition-colors hover:text-purple-100 hover:underline">
-          Sign up
+        <a href="/auth/signup" class:list={linkClass}>
+          Załóż konto
         </a>
-      </div>
+      </nav>
     </>
   )}
-</div>
+</header>

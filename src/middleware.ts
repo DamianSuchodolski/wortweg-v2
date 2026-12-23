@@ -23,6 +23,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!context.locals.user) {
       return context.redirect("/auth/signin");
     }
+    const response = await next();
+    // Without this the "back" button shows the learner's sets after signing out. Only for pages opened by address:
+    // going back to the result of a form would otherwise end in the browser's "document expired" page.
+    if (context.request.method === "GET") {
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+    return response;
   }
 
   if (context.locals.user && GUEST_ROUTES.includes(pathname.replace(/(.)\/$/, "$1"))) {
