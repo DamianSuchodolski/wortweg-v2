@@ -283,28 +283,28 @@ Migracja addytywna (jedna funkcja). Wycofanie: wdrożenie poprzedniego kodu, pot
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 1.3 Lint przechodzi: `npm run lint`
-- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up` — 9de18df
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db` — 9de18df
+- [x] 1.3 Lint przechodzi: `npm run lint` — 9de18df
+- [x] 1.4 Sprawdzanie typów przechodzi: `npx astro check` — 9de18df
 
 #### Manual
 
-- [x] 1.5 `set_progress` działa z prawami wywołującego, a `anon` nie ma `EXECUTE`
+- [x] 1.5 `set_progress` działa z prawami wywołującego, a `anon` nie ma `EXECUTE` — 9de18df
 
 ### Phase 2: Postęp na ekranach
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Zestaw bez odpowiedzi pokazuje wskazówkę, a zestaw bez słówek nie pokazuje sekcji postępu
-- [ ] 2.5 Po sesji z jedną poprawną i jedną błędną odpowiedzią oba ekrany pokazują „50% (1 z 2)” dla obu wartości i liczbę słówek, na które odpowiedziano
-- [ ] 2.6 Sekcja jest czytelna na telefonie (375 px) w Chromium i Firefoksie
+- [x] 2.4 Zestaw bez odpowiedzi pokazuje wskazówkę, a zestaw bez słówek nie pokazuje sekcji postępu
+- [x] 2.5 Po sesji z jedną poprawną i jedną błędną odpowiedzią oba ekrany pokazują „50% (1 z 2)” dla obu wartości i liczbę słówek, na które odpowiedziano
+- [x] 2.6 Sekcja jest czytelna na telefonie (375 px) w Chromium i Firefoksie
 
 ### Phase 3: Test dymny i dokumentacja
 

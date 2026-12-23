@@ -1,7 +1,9 @@
 ---
 import { z } from "zod";
+import SetProgress from "@/components/SetProgress.astro";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
+import { getSetProgress } from "@/lib/services/set-progress";
 import {
   MAX_LINES,
   MAX_SIDE_LENGTH,
@@ -14,7 +16,7 @@ import {
 import { addWords, getWordSet, listPairKeys, listWords } from "@/lib/services/words";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import type { RecognizedLine, RejectedLine, Word, WordSet } from "@/types";
+import type { RecognizedLine, RejectedLine, SetProgress as Progress, Word, WordSet } from "@/types";
 
 // The page handles its own POST instead of an endpoint in src/pages/api/: after saving, the rejected
 // lines must go back into the text field, and a redirect would lose them. Astro's checkOrigin guards
@@ -39,6 +41,7 @@ let notFound = false;
 let loadError: string | null = null;
 let formError: string | null = null;
 let words: Word[] = [];
+let progress: Progress | null = null;
 let text = "";
 let mode: "view" | "preview" | "saved" = "view";
 let previewRows: PreviewRow[] = [];
@@ -140,8 +143,13 @@ if (!id || !UUID_PATTERN.test(id)) {
       }
     }
 
-    const wordsResult = await listWords(supabase, set.id);
+    // Read after a save, so new words are in both; a failed progress read shows a message, not an error page.
+    const [wordsResult, progressResult] = await Promise.all([
+      listWords(supabase, set.id),
+      getSetProgress(supabase, set.id),
+    ]);
     words = wordsResult.data;
+    progress = progressResult.data;
     if (wordsResult.error) {
       loadError = "Nie udało się wczytać słówek. Odśwież stronę.";
     }
@@ -200,6 +208,8 @@ const alertClass = "rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 
               Rozpocznij sesję
             </a>
           )}
+
+          <SetProgress progress={progress} class="mb-6" />
 
           <form method="POST" class="mb-6">
             <label for="text" class="mb-1 block text-sm text-blue-100/80">
