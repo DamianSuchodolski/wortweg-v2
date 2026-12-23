@@ -90,7 +90,7 @@ Między funkcjami jest jeden cykl (ekran zestawu ↔ poprawianie słówka), ale 
 
 **Dlaczego:** jedna funkcja w bazie ocenia odpowiedź, liczy termin i zapisuje postęp, więc błąd psuje naukę bez widocznego komunikatu.
 
-- Gdzie: `supabase/migrations/20261222215720_harden_answer_word.sql`, `supabase/migrations/20261223095519_limit_daily_new_words.sql`, `src/lib/services/review-session.ts`, `src/pages/sets/[id]/session.astro`.
+- Gdzie: `supabase/migrations/20261223184337_extract_answer_rules.sql`, `supabase/migrations/20261223095519_limit_daily_new_words.sql`, `src/lib/services/review-session.ts`, `src/pages/sets/[id]/session.astro`.
 - Sygnały: tarcia (`answer_word` poprawiona tego samego wieczoru: przepełniony termin i ukryty werdykt) oraz uwaga (ryzyko #1 w planie testów, dwa osobne plany).
 - Co chroni dziś: testy bazy `supabase/tests/review_session.test.sql` i `supabase/tests/daily_new_words.test.sql`, test w przeglądarce. Powrotu następnego dnia nie sprawdza żaden test od strony ucznia.
 
@@ -145,7 +145,7 @@ W projekcie jest jedna osoba, **DamianSuchodolski**. 66 z 78 commitów powstało
 1. `AGENTS.md`: zasady i polecenia.
 2. `src/middleware.ts`: droga żądania i ochrona `/sets`.
 3. `supabase/migrations/20261222195502_create_words.sql`: słówka, klucz pary, wzór polityk.
-4. `supabase/migrations/20261222215720_harden_answer_word.sql`: ocena i termin powtórki.
+4. `supabase/migrations/20261223184337_extract_answer_rules.sql`: ocena, termin powtórki i zapis odpowiedzi (wydzielone po powstaniu mapy).
 5. `src/pages/sets/[id]/session.astro`: sesja od strony ucznia.
 6. `src/lib/services/words.ts`: wzór rozmowy z bazą.
 7. `src/pages/sets/[id].astro`: największa strona.

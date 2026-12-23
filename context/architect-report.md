@@ -17,7 +17,7 @@ Artefakt: `context/map/repo-map.md`.
 - **Cztery strefy ryzyka:** zapis odpowiedzi, wklejanie listy, izolacja danych uczniów i wdrażanie na produkcję.
 - **Powody decyzji są w planach** w `context/archive/`, bo większość commitów powstała z AI.
 
-## 3. Analiza przepływu
+## 3. Analiza przepływu (stan przed refaktorem)
 
 Artefakt: `context/changes/answer-flow-analysis/research.md`. Wybrałem zapis odpowiedzi, bo to strefa największego ryzyka.
 
@@ -37,13 +37,13 @@ Artefakty: `context/changes/refactor-opportunities/` (`research.md`, `plan.md`, 
 
 | Miejsce | Refaktor                                     | Decyzja                                |
 | ------- | -------------------------------------------- | -------------------------------------- |
-| 1       | Wydzielić ocenę i SM-2 z `answer_word`       | **wybrany, zaplanowany**               |
+| 1       | Wydzielić ocenę i SM-2 z `answer_word`       | **wybrany, zaplanowany i wdrożony**    |
 | 2       | Wyjąć logikę wklejania ze strony zestawu     | później, razem z testami jednostkowymi |
 | 3       | Przenieść `getWordSet` do właściwego serwisu | przy okazji innej pracy                |
 
 Plan ma trzy fazy: test obecnego zachowania, migracja z dwiema małymi funkcjami, wydanie. Przegląd planu dał trzy uwagi, wszystkie poprawione.
 
-Próba w wycofanej transakcji porównała obecną i nową wersję na 21 024 stanach nauki i nie znalazła różnic. Przeszły też wszystkie 154 testy bazy. **Refaktor nie jest wdrożony.**
+Refaktor jest wdrożony. Ocenę liczy `answer_quality`, termin `sm2_next`, a `answer_word` pilnuje dostępu i zapisu. Osobny agent porównał starą i nową funkcję na 6000 wywołań i nie znalazł różnic. Wskazał dwie słabości testów, obie poprawione (`reviews/impl-review.md`).
 
 ## 5. Domena
 
@@ -65,10 +65,9 @@ Artefakty: `context/domain/` (`01-domain-distillation.md`, `glossary.md`, `02-in
 
 1. Czy uczeń ma móc ćwiczyć przed terminem, na przykład przed sprawdzianem? Od tego zależy, czy zapis ma odrzucać takie odpowiedzi.
 2. Co pokazać, gdy dwa słówka w zestawie mają to samo polskie znaczenie?
-3. Kiedy wdrożyć zaplanowany refaktor: przed kolejną funkcją czy po niej?
 
 ## 7. Ograniczenia
 
 - Dwa dni historii to za mało na wnioski o trendach.
-- Dowody zebrał jeden agent zamiast kilku niezależnych, bo repozytorium jest małe. Przegląd planu zrobił ten sam agent.
+- Dowody zebrał jeden agent zamiast kilku niezależnych, bo repozytorium jest małe. Przegląd planu zrobił ten sam agent, a przegląd wdrożenia osobny.
 - Zachowanie funkcji sprawdzono na lokalnej bazie, a nie na produkcji.
