@@ -195,13 +195,13 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 
 #### Automated
 
-- [ ] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
-- [ ] 1.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 1.1 Migracja stosuje się na lokalnej bazie: `npx supabase migration up`
+- [x] 1.2 Testy bazy przechodzą: `npx supabase test db`
 
 #### Manual
 
-- [ ] 1.3 Nowe testy są czerwone na poprzedniej wersji funkcji
-- [ ] 1.4 Uprawnienia funkcji bez zmian: `authenticated` tak, `anon` nie
+- [x] 1.3 Nowe testy są czerwone na poprzedniej wersji funkcji
+- [x] 1.4 Uprawnienia funkcji bez zmian: `authenticated` tak, `anon` nie
 
 ### Phase 2: Strona sesji
 
