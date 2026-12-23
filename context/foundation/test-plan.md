@@ -128,7 +128,7 @@ Bramki CI są dziś doradcze: `main` nie jest chroniony, a Cloudflare wdraża go
 - **Lokalizacja**: `tests/e2e/<scenariusz>.spec.ts`, jeden test na plik; wspólne kroki w `tests/e2e/helpers.ts`.
 - **Wzorzec**: `tests/e2e/seed.spec.ts` (własny zestaw, elementy po rolach i podpisach, sprawdzone sprzątanie), `tests/e2e/learner-path.spec.ts` (własne konto).
 - **Uruchomienie**: `npm run test:e2e`; jeden plik: `npx playwright test tests/e2e/<nazwa>.spec.ts`. Port 4321 musi być wolny, inaczej test sprawdzi stary build.
-- Test, w którym uczeń odpowiada na słówka, zakłada własne konto: dzienna pula jest jedna na konto.
+- Każdy test zakłada własny zestaw. Własne konto zakłada tylko wtedy, gdy sprawdza rejestrację lub logowanie.
 - Zanim uznasz test za gotowy, zepsuj na chwilę chronione zachowanie i sprawdź, że pada na właściwej asercji.
 
 ### 6.4 Test jednostkowy czystej reguły

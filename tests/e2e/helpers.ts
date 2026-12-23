@@ -6,7 +6,7 @@ export interface Account {
   password: string;
 }
 
-/** A new learner for every run: no stored credentials, and the daily pool of new words is always unused. */
+/** A new learner for every run, so there are no credentials to store. */
 export const newAccount = (label: string): Account => ({
   email: `e2e-${label}-${randomUUID()}@example.com`,
   password: randomUUID(),
