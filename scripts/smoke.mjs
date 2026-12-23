@@ -143,6 +143,23 @@ async function failLastWord() {
   return request(`/sets/${setIdA}`);
 }
 
+// Account B gets two words more than the daily pool. Pairs are numbered, so the answer follows from the question.
+const poolList = Array.from({ length: 12 }, (_, i) => `Wort ${i + 1} ; słowo ${i + 1}`).join("\n");
+
+async function usePoolOfB() {
+  let last;
+  for (let i = 0; i < 10; i++) {
+    const { body } = await request(`/sets/${setIdB}/session`);
+    const form = {
+      word_id: SESSION_WORD.exec(body)?.[1] ?? "",
+      answer_count: SESSION_COUNT.exec(body)?.[1] ?? "",
+      answer: `Wort ${/>słowo (\d+)</.exec(body)?.[1]}`,
+    };
+    last = await request(`/sets/${setIdB}/session`, { method: "POST", form });
+  }
+  return last;
+}
+
 async function readSetIdB() {
   const response = await request("/sets");
   setIdB = SET_LINK.exec(response.body)?.[1] ?? "";
@@ -313,7 +330,7 @@ const steps = [
     // The question shows only the Polish meaning: the German answer must not be anywhere in the page.
     "account A starts a review session",
     readQuestion,
-    { status: 200, includes: [">pies<", "Nowe: 4"], excludes: ["Hund"] },
+    { status: 200, includes: [">pies<", "Nowe na dziś: 4"], excludes: ["Hund"] },
   ],
   [
     "an answer with capitals and extra spaces is correct",
@@ -326,7 +343,7 @@ const steps = [
     // A repeat shows the verdict saved first; the database check below proves nothing was saved twice.
     { status: 200, includes: ["Ta odpowiedź została już zapisana.", "Poprawnie"], excludes: ["Twoja odpowiedź:"] },
   ],
-  ["the session moves on to the next word", readQuestion, { status: 200, includes: [">kot<", "Nowe: 3"] }],
+  ["the session moves on to the next word", readQuestion, { status: 200, includes: [">kot<", "Nowe na dziś: 3"] }],
   [
     "a wrong answer shows the correct form",
     () => answer(setIdA, "der Kater"),
@@ -442,7 +459,7 @@ const steps = [
   [
     "account B cannot open the session of account A",
     () => request(`/sets/${setIdA}/session`),
-    { status: 404, excludes: ["Do powtórki", "Odpowiedziano na"] },
+    { status: 404, excludes: ["Powtórki na dziś", "Odpowiedziano na"] },
   ],
   [
     "account B cannot answer in the session of account A",
@@ -472,6 +489,26 @@ const steps = [
     "account B cannot open a word of account A through its own set",
     () => request(`/sets/${setIdB}/words/${wordIdA}`),
     { status: 404, includes: ["Nie znaleziono słówka."], excludes: ["Hauskatze"] },
+  ],
+  [
+    "account B saves more words than the daily pool",
+    () => pasteWords(setIdB, "save", poolList),
+    { status: 200, includes: ["Zapisane słówka: 12"] },
+  ],
+  [
+    "the session offers 10 of the 12 new words",
+    () => request(`/sets/${setIdB}/session`),
+    { status: 200, includes: [">słowo 1<", "Powtórki na dziś: 0 · Nowe na dziś: 10"] },
+  ],
+  ["account B answers the whole pool", usePoolOfB, { status: 200, includes: ["Poprawnie", ">Wort 10</span>"] }],
+  [
+    "the session ends and says how many new words wait for tomorrow",
+    () => request(`/sets/${setIdB}/session`),
+    {
+      status: 200,
+      includes: ["Na dziś koniec.", "Jutro czekają kolejne (zostało: 2).", "Odpowiedziano na 10 z 12 słówek."],
+      excludes: ['name="word_id"'],
+    },
   ],
   // The steps above stop at the page: account B does not even see the set. The policies on words themselves are
   // checked without the page in supabase/tests/word_management.test.sql.

@@ -207,21 +207,21 @@ Migracja podmienia jedną funkcję, dane bez zmian. Wycofanie: nowa migracja z t
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 626a2a5
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — 626a2a5
+- [x] 2.3 Build przechodzi: `npm run build` — 626a2a5
 
 #### Manual
 
-- [x] 2.4 Sesja na 12 słówkach kończy się po 10 z informacją o 2 pozostałych; ekran czytelny przy 375 px w Chromium i Firefoksie
+- [x] 2.4 Sesja na 12 słówkach kończy się po 10 z informacją o 2 pozostałych; ekran czytelny przy 375 px w Chromium i Firefoksie — 626a2a5
 
 ### Phase 3: Test dymny i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 3.3 Lint przechodzi: `npm run lint`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 3.3 Lint przechodzi: `npm run lint`
 
 ### Phase 4: Wydanie
 
