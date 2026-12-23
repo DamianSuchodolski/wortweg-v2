@@ -46,12 +46,15 @@ const signUp = (account) => request("/api/auth/signup", { method: "POST", form: 
 const signIn = (account, pass = password) =>
   request("/api/auth/signin", { method: "POST", form: { email: account.email, password: pass } });
 const createSet = (name) => request("/api/sets", { method: "POST", form: { name } });
+const renameSet = (setId, name) => request(`/api/sets/${setId}/rename`, { method: "POST", form: { name } });
+const deleteSet = (setId) => request(`/api/sets/${setId}/delete`, { method: "POST" });
 const pasteWords = (setId, intent, text) => request(`/sets/${setId}`, { method: "POST", form: { intent, text } });
 
 // Steps run in order but do not pass values to each other: the id of account A's set is read from its /sets page
 // and kept here. The pattern requires a UUID because the top bar also links to "/sets".
 let setIdA = "";
 const SET_LINK = /href="\/sets\/([0-9a-f-]{36})"/;
+const renamedSetA = `Renamed set A ${run}`;
 const missingSetId = "00000000-0000-4000-8000-000000000000";
 const pastedList = [
   "der Hund ; pies",
@@ -142,6 +145,12 @@ const steps = [
     () => request(`/sets/${missingSetId}/session`),
     { status: 302, location: "/auth/signin" },
   ],
+  [
+    "renaming a set rejects anonymous user",
+    () => renameSet(missingSetId, "anonymous"),
+    { status: 302, location: "/auth/signin" },
+  ],
+  ["deleting a set rejects anonymous user", () => deleteSet(missingSetId), { status: 302, location: "/auth/signin" }],
   ["signup creates account A", () => signUp(accountA), { status: 302, location: "/auth/confirm-email" }],
   ["signin rejects wrong password", () => signIn(accountA, "wrong"), { status: 302, location: "/auth/signin?error=" }],
   ["signin accepts correct password", () => signIn(accountA), { status: 302, locationIs: "/" }],
@@ -236,6 +245,22 @@ const steps = [
     { status: 200, matches: [/>Start<.*75% \(3 z 4\).*>Teraz<.*50% \(2 z 4\)/s] },
   ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
+  [
+    "renaming a set rejects an empty name",
+    async () => {
+      const response = await renameSet(setIdA, "   ");
+      return { ...response, location: response.location.replace(setIdA, "ID") };
+    },
+    { status: 302, location: "/sets/ID?error=" },
+  ],
+  [
+    "account A renames its set",
+    async () => {
+      await renameSet(setIdA, renamedSetA);
+      return request(`/sets/${setIdA}?renamed=1`);
+    },
+    { status: 200, includes: [renamedSetA, "Nazwa zapisana."], excludes: [accountA.setName] },
+  ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   ["signup creates account B", () => signUp(accountB), { status: 302, location: "/auth/confirm-email" }],
@@ -245,7 +270,7 @@ const steps = [
     // Account B must see its own set (the list works) and must not see account A's set (row level security works).
     "account B sees only its own set",
     readSetIdB,
-    { status: 200, includes: [accountB.setName], excludes: [accountA.setName] },
+    { status: 200, includes: [accountB.setName], excludes: [accountA.setName, renamedSetA] },
   ],
   [
     "account B cannot open the set of account A",
@@ -273,7 +298,46 @@ const steps = [
     () => answer(setIdB, "der Tisch"),
     { status: 404, includes: ["Nie znaleziono słówka."] },
   ],
+  [
+    "account B cannot open the delete page of account A",
+    () => request(`/sets/${setIdA}/delete`),
+    { status: 404, excludes: [renamedSetA, "Usuń na stałe"] },
+  ],
+  // What these two attempts did to the set is checked below, when account A opens it again.
+  [
+    "account B cannot rename the set of account A",
+    async () => {
+      const response = await renameSet(setIdA, "Taken over");
+      return { ...response, location: response.location.replace(setIdA, "ID") };
+    },
+    { status: 302, locationIs: "/sets/ID" },
+  ],
+  ["account B cannot delete the set of account A", () => deleteSet(setIdA), { status: 302, location: "/sets?error=" }],
   ["signout clears session of account B", () => request("/api/auth/signout", { method: "POST" }), { status: 302 }],
+  ["account A signs in again", () => signIn(accountA), { status: 302, locationIs: "/" }],
+  [
+    "the set of account A kept its name, words and progress",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: [renamedSetA, "Słówka (4)", "50% (2 z 4)"] },
+  ],
+  [
+    "the delete page names the set and its words",
+    () => request(`/sets/${setIdA}/delete`),
+    { status: 200, includes: [renamedSetA, "Słówka w zestawie: 4", "Usuń na stałe"] },
+  ],
+  [
+    "opening the delete page deletes nothing",
+    () => request(`/sets/${setIdA}`),
+    { status: 200, includes: ["Słówka (4)"] },
+  ],
+  ["account A deletes its set", () => deleteSet(setIdA), { status: 302, locationIs: "/sets?deleted=1" }],
+  [
+    "the deleted set is gone from the list",
+    () => request("/sets?deleted=1"),
+    { status: 200, includes: ["Zestaw usunięty."], excludes: [renamedSetA] },
+  ],
+  ["the deleted set has no page", () => request(`/sets/${setIdA}`), { status: 404, excludes: [renamedSetA] }],
+  ["deleting the set again finds nothing", () => deleteSet(setIdA), { status: 302, location: "/sets?error=" }],
 ];
 
 function check(actual, expected) {

@@ -1,6 +1,6 @@
 -- Renaming and deleting word sets (roadmap S-07): own sets only, name only, and everything in a deleted set goes.
 begin;
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, email)
 values
@@ -62,6 +62,10 @@ select is_empty(
   $$delete from public.word_sets where id = 'dddddddd-0000-4000-8000-000000000001' returning id$$,
   'B deletes nothing of A'
 );
+-- With "where" or "returning" the read policy also applies and would hide a broken update or delete policy.
+-- These two have neither, so only the update and delete policies protect the sets of A.
+select lives_ok($$update public.word_sets set name = 'Przejęty'$$, 'B renames without a filter');
+select lives_ok($$delete from public.word_sets$$, 'B deletes without a filter');
 
 -- Signed out: no access to either operation.
 reset role;

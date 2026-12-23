@@ -229,6 +229,11 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 - Roadmapa: `context/foundation/roadmap.md` (S-07); PRD: FR-005, FR-006
 - Wzorzec endpointu: `src/pages/api/sets/index.ts`; wzorzec polityk: `supabase/migrations/20261222163440_create_word_sets.sql`
 
+## Odstępstwa od planu
+
+- **Faza 3, kontrola testu:** plan zakładał, że zepsuta polityka usuwania da czerwony krok testu dymnego. Nie daje: zapytanie aplikacji ma `where` i zwraca `id`, więc chroni je także polityka odczytu. Przy politykach zmiany i usuwania otwartych dla wszystkich test dymny (56/56) i pierwsza wersja testów pgTAP przechodziły. Dodano dwa testy pgTAP konta B bez filtra i bez `returning`; przy zepsutych politykach pada 5 z 22 testów, po przywróceniu wszystkie przechodzą.
+- **README:** tabela tras obejmuje tylko strony (tworzenia zestawu też w niej nie ma), więc dopisano stronę usuwania i zmianę nazwy, a endpointów nie.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -248,24 +253,24 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint` — de09b04
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — de09b04
+- [x] 2.3 Build przechodzi: `npm run build` — de09b04
 
 #### Manual
 
-- [x] 2.4 Zmiana nazwy pokazuje nową nazwę i komunikat, a wklejenie listy zaraz potem nie powtarza „Nazwa zapisana.”
-- [x] 2.5 Strona usuwania pokazuje nazwę i liczbę słówek; „Anuluj” wraca do zestawu, a „Usuń na stałe” na listę z komunikatem
-- [x] 2.6 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy nazwie ze 100 znaków bez spacji
+- [x] 2.4 Zmiana nazwy pokazuje nową nazwę i komunikat, a wklejenie listy zaraz potem nie powtarza „Nazwa zapisana.” — de09b04
+- [x] 2.5 Strona usuwania pokazuje nazwę i liczbę słówek; „Anuluj” wraca do zestawu, a „Usuń na stałe” na listę z komunikatem — de09b04
+- [x] 2.6 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy nazwie ze 100 znaków bez spacji — de09b04
 
 ### Phase 3: Test dymny i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 3.3 Lint przechodzi: `npm run lint`
-- [ ] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 3.3 Lint przechodzi: `npm run lint`
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
 
 ### Phase 4: Wydanie
 
