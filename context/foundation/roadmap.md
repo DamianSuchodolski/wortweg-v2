@@ -39,16 +39,16 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 ## At a glance
 
-| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status      |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | ----------- |
-| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done        |
-| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done        |
-| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | in-progress |
-| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | in-progress |
-| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed    |
-| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed    |
-| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | proposed    |
-| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed    |
+| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status   |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
+| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done     |
+| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done     |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done     |
+| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done     |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed |
+| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed |
+| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | proposed |
+| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed |
 
 ## Streams
 
@@ -116,7 +116,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
   - Jak odpowiedź poprawna / błędna przekłada się na ocenę 0–5 wymaganą przez SM-2? — Owner: autor. Block: no.
   - Czy sesja obejmuje jeden zestaw, czy wszystkie zestawy ucznia? Roadmapa zakłada jeden zestaw, bo postęp jest liczony na zestaw. — Owner: autor. Block: no.
 - **Risk:** Sedno produktu i najwięcej reguł naraz (tolerancja zapisu, SM-2, trwały zapis odpowiedzi łącznie z pierwszą odpowiedzią na słówko); wymaga automatycznego sprawdzania tych reguł, którego punkt bazowy nie ma. Zapis odpowiedzi musi wystarczyć regule „start” i „teraz” z `S-04`.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-04: Postęp zestawu „start” i „teraz”
 
@@ -129,7 +129,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Unknowns:**
   - Co ekran pokazuje, zanim uczeń odpowie na jakiekolwiek słówko (pusty mianownik)? — Owner: autor. Block: no.
 - **Risk:** Zamyka ścisłą ścieżkę i pierwsze kryterium sukcesu. Ekran liczy z kilku zapytań, a `infrastructure.md` wskazuje limit czasu procesora na żądanie jako ryzyko właśnie dla tego ekranu.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-05: Dzienna pula nowych słówek
 
@@ -226,3 +226,5 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 
 - **S-01: uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów; innego ucznia zestawy są dla niego niewidoczne.** — Archived 2026-12-22 → `context/archive/2026-12-22-first-word-set/`. Lesson: —.
 - **S-02: uczeń może wkleić do zestawu listę w formacie „niemieckie ; polskie”, zobaczyć podgląd rozpoznanych i odrzuconych wierszy i zapisać rozpoznane słówka.** — Archived 2026-12-22 → `context/archive/2026-12-22-paste-word-list/`. Lesson: —.
+- **S-03: uczeń może odbyć sesję na zestawie: widzi polskie znaczenie, wpisuje słówko niemieckie, od razu widzi, czy odpowiedź była poprawna, a słówko dostaje termin kolejnej powtórki. Sesja zawiera powtórki zaplanowane na dziś i nowe słówka, na razie bez dziennego limitu.** — Archived 2026-12-22 → `context/archive/2026-12-22-first-review-session/`. Lesson: —.
+- **S-04: uczeń może zobaczyć postęp zestawu jako dwie wartości: „start” i „teraz”, liczone tylko od słówek, na które już odpowiedział.** — Archived 2026-12-23 → `context/archive/2026-12-22-set-progress-start-now/`. Lesson: —.
