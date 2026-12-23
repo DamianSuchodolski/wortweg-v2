@@ -1,6 +1,6 @@
 -- Account isolation and write protection for every learner table and function.
 begin;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email)
 values
@@ -21,6 +21,7 @@ select is((select count(*) from public.word_sets), 1::bigint, 'A sees own set');
 select is((select count(*) from public.words), 1::bigint, 'A sees own word');
 select is((select count(*) from public.word_progress), 1::bigint, 'A sees own progress');
 select is((select count(*) from public.word_answers), 1::bigint, 'A sees own answers');
+select is((select array[total_count, answered_count, start_count, now_count] from public.set_progress('bbbbbbbb-0000-4000-8000-000000000001')), array[1, 1, 1, 1], 'A sees own set progress');
 
 -- Account B sees nothing of A's and cannot write into A's set.
 set local request.jwt.claims = '{"sub": "22222222-2222-4222-8222-222222222222", "role": "authenticated"}';
@@ -38,6 +39,7 @@ select throws_ok(
 );
 select is((select array[due_count, new_count] from public.session_next('bbbbbbbb-0000-4000-8000-000000000001')), array[0, 0], 'B gets no session on A''s set');
 select is((select word_id from public.session_next('bbbbbbbb-0000-4000-8000-000000000001')), null::uuid, 'B gets no word from A''s set');
+select is((select array[total_count, answered_count, start_count, now_count] from public.set_progress('bbbbbbbb-0000-4000-8000-000000000001')), array[0, 0, 0, 0], 'B gets no progress of A''s set');
 
 -- Nobody writes progress or answers directly.
 select throws_ok(
@@ -58,6 +60,7 @@ set local role anon;
 set local request.jwt.claims = '{"role": "anon"}';
 select throws_ok($$select * from public.session_next('bbbbbbbb-0000-4000-8000-000000000001')$$, '42501', null, 'anon cannot call session_next');
 select throws_ok($$select * from public.answer_word('bbbbbbbb-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000011', 'der Hund', 1)$$, '42501', null, 'anon cannot call answer_word');
+select throws_ok($$select * from public.set_progress('bbbbbbbb-0000-4000-8000-000000000001')$$, '42501', null, 'anon cannot call set_progress');
 select throws_ok($$select count(*) from public.word_progress$$, '42501', null, 'anon cannot read progress');
 
 select * from finish();

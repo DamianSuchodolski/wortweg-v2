@@ -47,3 +47,6 @@ export interface AnswerResult {
   expected: string;
   due_on: string | null;
 }
+
+/** Progress counts of a set (`set_progress`); "start" and "teraz" are shares of `answered_count`. */
+export type SetProgress = Database["public"]["Functions"]["set_progress"]["Returns"][number];

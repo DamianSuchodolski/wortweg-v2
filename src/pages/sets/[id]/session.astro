@@ -1,12 +1,14 @@
 ---
 import { z } from "zod";
+import SetProgress from "@/components/SetProgress.astro";
 import Topbar from "@/components/Topbar.astro";
 import Layout from "@/layouts/Layout.astro";
 import { answerWord, getSessionNext } from "@/lib/services/review-session";
+import { getSetProgress } from "@/lib/services/set-progress";
 import { getWordSet, hasWords } from "@/lib/services/words";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import type { AnswerResult, SessionNext, WordSet } from "@/types";
+import type { AnswerResult, SessionNext, SetProgress as Progress, WordSet } from "@/types";
 
 // A review session on plain forms, like the set page: the question is a GET, the answer a POST that
 // shows the verdict, and "Dalej" is a link back to the GET. The German form never reaches the question
@@ -37,6 +39,7 @@ let loadError: string | null = null;
 let formError: string | null = null;
 let next: SessionNext | null = null;
 let setHasWords = true;
+let progress: Progress | null = null;
 let verdict: AnswerResult | null = null;
 let givenAnswer = "";
 
@@ -101,7 +104,11 @@ if (!id || !UUID_PATTERN.test(id)) {
       } else {
         next = nextResult.data;
         if (!next.word_id) {
-          const wordsResult = await hasWords(supabase, set.id);
+          const [wordsResult, progressResult] = await Promise.all([
+            hasWords(supabase, set.id),
+            getSetProgress(supabase, set.id),
+          ]);
+          progress = progressResult.data;
           if (wordsResult.error) {
             loadError = "Nie udało się wczytać sesji. Odśwież stronę.";
           }
@@ -254,6 +261,7 @@ const primaryButtonClass =
                 </a>
                 .
               </p>
+              <SetProgress progress={progress} />
             </section>
           ) : (
             <p class="mb-6 text-sm text-blue-100/70">

@@ -147,15 +147,15 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 ### Auth routes
 
-| Route                 | Description                                                                        |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                                        |
-| `/auth/signup`        | Email/password sign-up form                                                        |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                                |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)            |
-| `/sets`               | The learner's word sets: create a set, list own sets (protected)                   |
-| `/sets/[id]`          | One set: its words, paste a list with a row preview and save (protected)           |
-| `/sets/[id]/session`  | Review session on one set: answer in German, verdict, SM-2 next review (protected) |
+| Route                 | Description                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/signin`        | Email/password sign-in form                                                                             |
+| `/auth/signup`        | Email/password sign-up form                                                                             |
+| `/auth/confirm-email` | Post-signup "check your inbox" page                                                                     |
+| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)                                 |
+| `/sets`               | The learner's word sets: create a set, list own sets (protected)                                        |
+| `/sets/[id]`          | One set: progress, words, paste a list with a row preview and save (protected)                          |
+| `/sets/[id]/session`  | Review session on one set: answer in German, verdict, SM-2 next review, progress at the end (protected) |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 
@@ -179,7 +179,7 @@ Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session) and checks that neither account can see, add to or answer in the other's set. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session), checks the progress of the set before and after it and checks that neither account can see, add to or answer in the other's set. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
 
 ```bash
 npm run dev            # or: npm run build && npm run preview
@@ -192,7 +192,11 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 ## Database tests
 
-The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function:
+The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session; `set_progress`: progress of a set). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function.
+
+Progress has two values, both counted only from the words already answered: "start" is the share of words whose first answer was correct, "teraz" the share of mastered words (the last answer scheduled the next review at least 7 days ahead, or no answer has ever been wrong).
+
+Run the tests with:
 
 ```bash
 npx supabase test db
