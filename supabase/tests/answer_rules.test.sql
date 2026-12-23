@@ -3,7 +3,7 @@
 --   easiness: exact +0.10, thanks to ae/oe/ue/ss 0.00, wrong -0.32, never below 1.30
 --   interval: 1, then 6, then round(interval * new easiness), at most 36500; wrong: back to 1
 begin;
-select plan(18);
+select plan(47);
 
 create temporary table cases (
   n integer primary key, name text, answer text,
@@ -71,6 +71,35 @@ join case_words w using (n)
 join verdicts v using (n)
 join public.word_progress p on p.word_id = w.word_id
 order by c.n;
+
+-- The same cases without a learner, a set or a word.
+reset role;
+select is(
+  (select (s.easiness, s.repetitions, s.interval_days)::text
+   from public.sm2_next(c.want_quality, c.easiness, c.repetitions, c.interval_days) s),
+  (c.want_easiness, c.want_repetitions, c.want_interval)::text,
+  'sm2_next: ' || c.name
+)
+from cases c
+order by c.n;
+
+select is(public.answer_quality(a.answer, a.german), a.want::smallint, 'answer_quality: ' || a.name)
+from (values
+  ('exact',                        'der Hund',            'der Hund',   5),
+  ('case and spaces',              '  DER   hund ',       'der Hund',   5),
+  ('no-break space',               'der' || chr(160) || 'Hund', 'der Hund', 5),
+  ('ü typed as u and a diaeresis', 'der Mu' || chr(776) || 'll', 'der Müll', 5),
+  ('ss for ß',                     'die Strasse',         'die Straße', 4),
+  ('ü where the word has ue',      'der Müll',            'der Muell',  4),
+  ('u for ü',                      'der Mull',            'der Müll',   2),
+  ('missing article',              'Hund',                'der Hund',   2),
+  ('empty',                        '',                    'der Hund',   2)
+) as a (name, answer, german, want);
+
+-- Learners and visitors cannot call the rules directly.
+select is(has_function_privilege(r, 'public.answer_quality(text, text)', 'execute')
+  or has_function_privilege(r, 'public.sm2_next(smallint, numeric, integer, integer)', 'execute'), false, r || ' cannot call the rules')
+from unnest(array['anon', 'authenticated']) as r;
 
 select * from finish();
 rollback;

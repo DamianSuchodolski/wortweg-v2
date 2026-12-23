@@ -1,6 +1,6 @@
 -- Account isolation and write protection for every learner table and function.
 begin;
-select plan(23);
+select plan(25);
 
 insert into auth.users (id, email)
 values
@@ -53,6 +53,8 @@ select throws_ok(
   '42501', null, 'learner cannot insert answers'
 );
 select throws_ok($$select public.answer_base_form('x')$$, '42501', null, 'learner cannot call grading helpers');
+select throws_ok($$select public.answer_quality('x', 'x')$$, '42501', null, 'learner cannot call answer_quality');
+select throws_ok($$select * from public.sm2_next(5::smallint, 2.5, 1, 1)$$, '42501', null, 'learner cannot call sm2_next');
 
 -- Anonymous visitors cannot call the session functions.
 reset role;

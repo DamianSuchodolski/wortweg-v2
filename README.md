@@ -91,7 +91,7 @@ Strony pod `/sets` wymagają zalogowania, a pozostałe odsyłają zalogowanego u
 
 Schemat jest w `supabase/migrations/`. Gdy lokalny Supabase już działa, nowe migracje stosuje `npx supabase migration up`; `npx supabase db reset` buduje bazę od zera i kasuje lokalne dane.
 
-Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/ue/ss zamiast ä/ö/ü/ß jest poprawne), liczy termin SM-2 i chroni przed powtórnym wysłaniem formularza, `session_next` wybiera następne słówko i pilnuje dziennej puli nowych, `set_progress` liczy postęp. Uczeń nie ma prawa zapisu do tabel postępu.
+Reguły powtórek są w funkcjach bazy: `answer_word` sprawdza dostęp, zapisuje odpowiedź i chroni przed powtórnym wysłaniem formularza, `answer_quality` ocenia (ae/oe/ue/ss zamiast ä/ö/ü/ß jest poprawne), `sm2_next` liczy termin SM-2, `session_next` wybiera następne słówko i pilnuje dziennej puli nowych, `set_progress` liczy postęp. Uczeń nie ma prawa zapisu do tabel postępu.
 
 ## Testy
 

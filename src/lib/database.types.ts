@@ -112,6 +112,9 @@ isOneToOne: false
             "answer_base_form":
 { Args: { "p_text": string }; Returns: string
                            },
+"answer_quality":
+{ Args: { "p_answer": string,"p_german": string }; Returns: number
+                           },
 "answer_tolerant_form":
 { Args: { "p_base": string }; Returns: string
                            },
@@ -128,6 +131,11 @@ isOneToOne: false
 "set_progress":
 { Args: { "p_set_id": string }; Returns: {
               "answered_count": number,"now_count": number,"start_count": number,"total_count": number
+            }[]
+                           },
+"sm2_next":
+{ Args: { "p_easiness": number,"p_interval_days": number,"p_quality": number,"p_repetitions": number }; Returns: {
+              "easiness": number,"interval_days": number,"repetitions": number
             }[]
                            }
           }
