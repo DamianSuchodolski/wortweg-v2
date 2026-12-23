@@ -45,7 +45,7 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 | S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done        |
 | S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done        |
 | S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done        |
-| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed    |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | in-progress |
 | S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | in-progress |
 | S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done        |
 | S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | done        |
@@ -139,9 +139,9 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Prerequisites:** S-03
 - **Parallel with:** S-04, S-06, S-07, S-08
 - **Blockers:** —
-- **Unknowns:** —
+- **Unknowns:** — (rozstrzygnięte 2026-12-23: pula liczy się osobno dla każdego zestawu)
 - **Risk:** Bez limitu duża lista trafia w całości do pierwszej sesji. Stoi po `S-03`, bo ogranicza sesję, która musi już działać.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-06: Ścieżka konta do zestawów
 

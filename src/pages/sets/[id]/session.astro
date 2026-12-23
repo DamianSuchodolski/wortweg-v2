@@ -134,6 +134,9 @@ function formatDueDate(dueOn: string): string {
   return days === 1 ? `${label} (jutro)` : label;
 }
 
+// The session ends with words left only when today's pool of new ones is used up (see session_next).
+const waitingCount = progress ? progress.total_count - progress.answered_count : 0;
+
 const setHref = set ? `/sets/${set.id}` : "/sets";
 const sessionHref = set ? `/sets/${set.id}/session` : "/sets";
 const title = set ? `Sesja: ${set.name} — Wortweg` : "Nie znaleziono — Wortweg";
@@ -219,7 +222,7 @@ const primaryButtonClass =
           ) : next?.word_id ? (
             <>
               <p class="mb-4 text-sm text-blue-100/70">
-                Do powtórki dziś: {next.due_count} · Nowe: {next.new_count}
+                Powtórki na dziś: {next.due_count} · Nowe na dziś: {next.new_count}
               </p>
               <form method="POST" class="mb-6">
                 <p class="mb-1 text-sm text-blue-100/80">Jak to jest po niemiecku?</p>
@@ -253,7 +256,9 @@ const primaryButtonClass =
                 Na dziś koniec.
               </h2>
               <p class="text-sm text-blue-100/70">
-                Kolejne powtórki pojawią się w dniu swojego terminu.{" "}
+                {waitingCount > 0
+                  ? `Dzienna pula nowych słówek jest wykorzystana. Jutro czekają kolejne (zostało: ${waitingCount}).`
+                  : "Kolejne powtórki pojawią się w dniu swojego terminu."}{" "}
                 <a href={setHref} class:list={linkClass}>
                   Wróć do zestawu
                 </a>

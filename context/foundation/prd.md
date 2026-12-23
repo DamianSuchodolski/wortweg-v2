@@ -30,18 +30,22 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
 - Jedna rola w pierwszej wersji.
 
 ### Secondary persona
+
 - Nauczyciel (widok postępów uczniów) — dopiero w drugiej wersji; poza pierwszą wersją.
 
 ## Success Criteria
 
 ### Primary
+
 - Kursant sam przechodzi cały przepływ — od rejestracji po ekran postępu — bez pomocy autora.
 - Po kilku sesjach „teraz” jest wyżej niż „start”.
 
 ### Secondary
+
 - Autor nauczył się pracy z agentami AI.
 
 ### Guardrails
+
 - Dane ucznia są niewidoczne dla innych użytkowników.
 - Poprawna odpowiedź nie jest uznana za błąd (tolerancja wielkości liter, spacji i zapisu ae/oe/ue/ss działa zawsze).
 - Postęp i terminy powtórek nie giną między sesjami.
@@ -56,6 +60,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
 - **Then** widzi, czy odpowiedź była poprawna, a słówko dostaje termin kolejnej powtórki
 
 #### Acceptance Criteria
+
 - Sesja zawiera powtórki zaplanowane na dziś i dzienną pulę nowych słówek.
 - Różnice w wielkości liter, spacjach i zapisie ae/oe/ue/ss nie czynią odpowiedzi błędną.
 - Po sesji postęp zestawu pokazuje „teraz” i „start”.
@@ -63,6 +68,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
 ## Functional Requirements
 
 ### Konto
+
 - FR-001: Uczeń can zarejestrować konto adresem e-mail i hasłem. Priority: must-have
   > Socrates: Rozważono kontrargumenty: „konta mogę założyć kursantom ręcznie”; „otwarta rejestracja wpuści obcych”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 - FR-002: Uczeń can zalogować się adresem e-mail i hasłem. Priority: must-have
@@ -71,6 +77,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
   > Socrates: FR dodany w trakcie rundy na wyraźną decyzję autora (nie było go w opisie zalążkowym); priorytet must-have wybrany przez autora.
 
 ### Zestawy
+
 - FR-004: Uczeń can utworzyć zestaw słówek. Priority: must-have
   > Socrates: Rozważono kontrargumenty: „jeden domyślny zestaw wystarczy”; „zestawy rozproszą powtórki”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 - FR-005: Uczeń can zmienić nazwę zestawu. Priority: must-have
@@ -79,6 +86,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
   > Socrates: Rozważono kontrargumenty: „przypadkowe usunięcie kasuje postęp”; „w v1 nikt nie musi usuwać”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 
 ### Słówka
+
 - FR-007: Uczeń can dodać słówka do zestawu, wklejając listę w jednym formacie („niemieckie ; polskie”, jedno słówko w wierszu). Priority: must-have
   > Socrates: Rozważono kontrargumenty: „sztywny format odrzuci listy kursantów”; „brak dodania jednego słówka”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 - FR-008: Uczeń can zobaczyć podgląd rozpoznanych i odrzuconych wierszy wklejonej listy. Priority: must-have
@@ -89,6 +97,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
   > Socrates: Rozważono kontrargumenty: „usunięcie zmienia »start« i »teraz«”; „uczeń usunie trudne słówka”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 
 ### Sesja powtórek
+
 - FR-011: Uczeń can odbyć sesję złożoną z powtórek zaplanowanych na dziś i dziennej puli nowych słówek. Priority: must-have
   > Socrates: Rozważono kontrargumenty: „pula blokuje naukę przed sprawdzianem”; „niejasne: jeden zestaw czy wszystkie”; „niejasna wielkość puli”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 - FR-012: Uczeń can zobaczyć polskie znaczenie i wpisać słówko niemieckie; wielkość liter, spacje i zapis ae/oe/ue/ss są tolerowane. Priority: must-have
@@ -99,6 +108,7 @@ Gotowym fiszkom brakuje pracy na własnym materiale ucznia i porównania „gdzi
   > Socrates: Rozważono kontrargumenty: „SM-2 wymaga oceny 0–5, tu jest dobrze/źle”; „długie odstępy nie pomogą przed sprawdzianem”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 
 ### Postęp
+
 - FR-015: Uczeń can zobaczyć postęp zestawu: opanowanie „teraz” i punkt „start”. Priority: must-have
   > Socrates: Rozważono kontrargumenty: „»start« na początku jest niestabilny”; „postęp tylko per zestaw”. Rozstrzygnięcie: brak kontrargumentu; zostaje tak, jak zapisany.
 
@@ -140,6 +150,6 @@ Dane wejściowe reguły to odpowiedzi ucznia w sesjach powtórek (poprawna / bł
 ## Open Questions
 
 1. **Ręczne resety haseł przy ok. 100 kontach** — bez odzyskiwania hasła obsługa spada na autora („ręczne resety haseł zjedzą mi czas”). Owner: autor.
-2. **Wielkość dziennej puli nowych słówek** — nie ustalono, ile nowych słówek dziennie trafia do sesji i czy uczeń może to zmienić. Owner: autor.
+2. **Wielkość dziennej puli nowych słówek** — rozstrzygnięte 2026-12-23: 10 nowych słówek dziennie, osobno dla każdego zestawu; uczeń nie może tego zmienić. Owner: autor.
 3. **Jaki jest szacunkowy ruch (target_scale.qps)?** — brak w notatkach wejściowych. Owner: autor.
 4. **Jaki jest szacunkowy wolumen danych (target_scale.data_volume)?** — brak w notatkach wejściowych. Owner: autor.

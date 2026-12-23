@@ -13,7 +13,7 @@ Trener słownictwa niemieckiego: uczeń wkleja własną listę słówek, powtarz
 - Konto: rejestracja, logowanie i wylogowanie; po zalogowaniu uczeń trafia do swoich zestawów.
 - Zestawy: tworzenie, zmiana nazwy, usuwanie.
 - Słówka: wklejanie listy „niemieckie ; polskie” z podglądem każdego wiersza, poprawianie, usuwanie.
-- Sesja powtórek: uczeń wpisuje niemieckie słówko, od razu widzi werdykt, a słówko dostaje termin następnej powtórki.
+- Sesja powtórek: uczeń wpisuje niemieckie słówko, od razu widzi werdykt, a słówko dostaje termin następnej powtórki. Każdy zestaw podaje najwyżej 10 nowych słówek dziennie; powtórki nie mają limitu.
 - Postęp zestawu: „start” to odsetek słówek z poprawną pierwszą odpowiedzią, „teraz” to odsetek słówek opanowanych. Słówko jest opanowane, gdy następna powtórka wypada za co najmniej 7 dni albo gdy żadna odpowiedź nie była błędna. Oba liczą się tylko od słówek, na które uczeń już odpowiedział.
 
 Dane ucznia są niewidoczne dla innych: pilnują tego reguły dostępu w bazie (RLS), a nie tylko strony.
@@ -90,11 +90,11 @@ Strony pod `/sets` wymagają zalogowania, a pozostałe odsyłają zalogowanego u
 
 Schemat jest w `supabase/migrations/`. Gdy lokalny Supabase już działa, nowe migracje stosuje `npx supabase migration up`; `npx supabase db reset` buduje bazę od zera i kasuje lokalne dane.
 
-Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/ue/ss zamiast ä/ö/ü/ß jest poprawne), liczy termin SM-2 i chroni przed powtórnym wysłaniem formularza, `session_next` wybiera następne słówko, `set_progress` liczy postęp. Uczeń nie ma prawa zapisu do tabel postępu.
+Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/ue/ss zamiast ä/ö/ü/ß jest poprawne), liczy termin SM-2 i chroni przed powtórnym wysłaniem formularza, `session_next` wybiera następne słówko i pilnuje dziennej puli nowych, `set_progress` liczy postęp. Uczeń nie ma prawa zapisu do tabel postępu.
 
 ## Testy
 
-- **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Uruchamiaj go na podglądzie buildu (`npm run build`, potem `npm run preview`): serwer deweloperski dopisuje do HTML własne atrybuty i kilka kroków wtedy nie przechodzi. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
+- **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, dzienną pulę nowych słówek, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Uruchamiaj go na podglądzie buildu (`npm run build`, potem `npm run preview`): serwer deweloperski dopisuje do HTML własne atrybuty i kilka kroków wtedy nie przechodzi. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
 - **Testy bazy** (`supabase/tests/*.sql`, pgTAP) sprawdzają ocenianie, terminy, postęp i izolację kont na każdej tabeli i funkcji.
 
 Jeśli w Windows pobieranie obrazu `pg_prove` kończy się błędem `docker-credential-desktop`, ustaw dla tego polecenia `DOCKER_CONFIG` na folder z plikiem `config.json` o treści `{}` oraz `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`.
