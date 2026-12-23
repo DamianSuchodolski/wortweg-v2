@@ -16,6 +16,7 @@ Wortweg is a German vocabulary trainer (spaced repetition on the learner's own w
 - `npm run lint` then `npx astro check` — both gate CI; run both before committing.
 - `npm run build` — production build; also gates CI. `npm run preview` serves it.
 - `npm run smoke` — auth-flow test in @scripts/smoke.mjs against a running server (`BASE_URL`, default `http://localhost:4321`); needs `npx supabase start` (Docker). No unit test runner is configured.
+- `npm run test:e2e` — Playwright tests in `tests/e2e/` (Chromium, Firefox); builds and starts the app itself, refuses a non-local Supabase. Setup: @context/foundation/test-stack.md.
 - `npx supabase test db` — pgTAP tests of the database rules and RLS in `supabase/tests/`; also run in CI.
 - Before adding any test, read @context/foundation/test-plan.md: which risk it covers, the cheapest layer and the pattern to copy.
 
@@ -45,4 +46,4 @@ Wortweg is a German vocabulary trainer (spaced repetition on the learner's own w
 ## Commits & CI
 
 - Conventional Commits prefix with a Polish description, e.g. `docs: wybór stosu technologicznego`.
-- CI (@.github/workflows/ci.yml) triggers on push and PR to `main`: `astro sync`, lint, `astro check`, build, plus the smoke job against `npm run preview`.
+- CI (@.github/workflows/ci.yml) triggers on push and PR to `main`: `astro sync`, lint, `astro check`, build, plus the smoke job against `npm run preview` and the Playwright `e2e` job.

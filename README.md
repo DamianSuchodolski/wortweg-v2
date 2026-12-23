@@ -68,6 +68,7 @@ Aplikacja używa tylko klucza publicznego. Klucz `service_role` albo `sb_secret_
 | `npx astro check`      | sprawdzanie typów                                                                                 |
 | `npm run format`       | Prettier                                                                                          |
 | `npm run smoke`        | test dymny; wymaga działającego `npm run preview` (`BASE_URL`, domyślnie `http://localhost:4321`) |
+| `npm run test:e2e`     | testy w przeglądarce (Playwright); same budują i uruchamiają aplikację                            |
 | `npx supabase test db` | testy bazy (pgTAP)                                                                                |
 
 ## Trasy
@@ -95,13 +96,14 @@ Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/u
 ## Testy
 
 - **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, dzienną pulę nowych słówek, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Uruchamiaj go na podglądzie buildu (`npm run build`, potem `npm run preview`): serwer deweloperski dopisuje do HTML własne atrybuty i kilka kroków wtedy nie przechodzi. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
+- **Testy w przeglądarce** (`tests/e2e/`, Playwright, Chromium i Firefox) klikają jak uczeń: rejestracja, wklejenie listy, sesja, postęp po ponownym zalogowaniu. Potrzebują lokalnego Supabase i jego adresu w `.dev.vars`; z innym adresem się nie uruchomią. Za pierwszym razem: `npx playwright install chromium firefox`. Usuwają swoje zestawy, zostawiają konta `e2e-…@example.com`.
 - **Testy bazy** (`supabase/tests/*.sql`, pgTAP) sprawdzają ocenianie, terminy, postęp i izolację kont na każdej tabeli i funkcji.
 
 Jeśli w Windows pobieranie obrazu `pg_prove` kończy się błędem `docker-credential-desktop`, ustaw dla tego polecenia `DOCKER_CONFIG` na folder z plikiem `config.json` o treści `{}` oraz `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`.
 
 ## CI i wdrożenie
 
-GitHub Actions sprawdza każdy pull request i każdy push do `main` w dwóch zadaniach: `ci` (lint, typy, build) i `smoke` (lokalny Supabase, testy bazy, test dymny na buildzie produkcyjnym). Nie potrzebują sekretów.
+GitHub Actions sprawdza każdy pull request i każdy push do `main` w trzech zadaniach: `ci` (lint, typy, build), `smoke` (lokalny Supabase, testy bazy, test dymny na buildzie produkcyjnym) i `e2e` (testy w przeglądarce). Nie potrzebują sekretów.
 
 Push do `main` wdraża produkcję przez Cloudflare Workers Builds. `SUPABASE_URL` i `SUPABASE_KEY` są w ustawieniach Workera. Migracje stosuje się ręcznie, przed scaleniem kodu, który z nich korzysta: `npx supabase db push --linked`.
 
