@@ -24,6 +24,10 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
+      # The local Supabase ports lie in the range Linux hands out to outgoing connections, so a download could
+      # take 54322 first and the database container failed to start ("address already in use").
+      - name: Reserve the local Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

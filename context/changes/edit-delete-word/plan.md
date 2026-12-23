@@ -223,6 +223,12 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 - Roadmapa: `context/foundation/roadmap.md` (S-08); PRD: FR-009, FR-010
 - Wzorzec strony z własnym POST: `src/pages/sets/[id]/session.astro`; wzorzec testów polityk: `supabase/tests/set_management.test.sql`
 
+## Odstępstwa od planu
+
+- **Komunikaty z adresu (przegląd F1):** poprawka objęła też listę zestawów z S-07, bo ten sam błąd był już na produkcji.
+- **„Edytuj” w podglądzie (F2):** link nie pokazuje się obok podglądu wklejonej listy.
+- **Wydanie (2026-12-23):** pierwszy test dymny ruszył zaraz po zgłoszeniu wdrożenia i dał 69/74; nowa strona raz działała, a raz zwracała 404, co wskazuje na mieszankę starej i nowej wersji Workera (wersji żądań w tym przebiegu nie zapisano). Dwa kolejne przebiegi: 74/74, wszystkie 69 zapisanych żądań na nowej wersji, bez wyjątków. Wniosek: po wdrożeniu odczekać ok. minuty albo powtórzyć test. Konta testowe usunięte.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -267,10 +273,10 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks` — f6e2c17
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `allow_edit_delete_words`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów
-- [ ] 4.4 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `allow_edit_delete_words`, a `db push` kończy się bez błędu; uprawnienia jak lokalnie — f6e2c17
+- [x] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma błędów — f6e2c17
+- [x] 4.4 Konta testowe z przebiegu na produkcji są usunięte — f6e2c17
