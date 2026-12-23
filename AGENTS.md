@@ -15,7 +15,9 @@ Wortweg is a German vocabulary trainer (spaced repetition on the learner's own w
 - `npm run dev` — dev server on the workerd runtime; secrets come from `.dev.vars`, not `.env`.
 - `npm run lint` then `npx astro check` — both gate CI; run both before committing.
 - `npm run build` — production build; also gates CI. `npm run preview` serves it.
-- `npm run smoke` — auth-flow test in @scripts/smoke.mjs against a running server (`BASE_URL`, default `http://localhost:4321`); needs `npx supabase start` (Docker). No unit test runner is configured; this is the only automated behavioural check.
+- `npm run smoke` — auth-flow test in @scripts/smoke.mjs against a running server (`BASE_URL`, default `http://localhost:4321`); needs `npx supabase start` (Docker). No unit test runner is configured.
+- `npx supabase test db` — pgTAP tests of the database rules and RLS in `supabase/tests/`; also run in CI.
+- Before adding any test, read @context/foundation/test-plan.md: which risk it covers, the cheapest layer and the pattern to copy.
 
 ## Project Structure
 
