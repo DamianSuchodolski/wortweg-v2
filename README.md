@@ -1,218 +1,110 @@
 # Wortweg
 
-Trener słownictwa niemieckiego: uczeń wkleja własną listę słówek, powtarza je w sesjach (SM-2) i widzi postęp „start” → „teraz”.
-Projekt kursowy 10xDevs (certyfikat 10xBuilder).
+Trener słownictwa niemieckiego: uczeń wkleja własną listę słówek, powtarza je w sesjach planowanych metodą SM-2 i widzi postęp każdego zestawu jako „start” i „teraz”. Projekt kursowy 10xDevs.
 
-- Produkcja: https://wortweg-v2.wortweg.workers.dev
-- Wymagania: [`context/foundation/prd.md`](context/foundation/prd.md)
-- Stack i wdrożenie: [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md), [`context/foundation/infrastructure.md`](context/foundation/infrastructure.md), [`context/deployment/deploy-plan.md`](context/deployment/deploy-plan.md)
+**Produkcja:** https://wortweg-v2.wortweg.workers.dev
 
-Push do `main` wdraża produkcję przez Cloudflare Workers Builds; pull requesty sprawdza GitHub Actions (lint, `astro check`, build, testy bazy pgTAP, smoke test).
+- Wymagania: [`prd.md`](context/foundation/prd.md), plan prac: [`roadmap.md`](context/foundation/roadmap.md)
+- Stack i wdrożenie: [`tech-stack.md`](context/foundation/tech-stack.md), [`infrastructure.md`](context/foundation/infrastructure.md), [`deploy-plan.md`](context/deployment/deploy-plan.md)
+- Zmiany krok po kroku (plan, przegląd, wykonanie): [`context/archive/`](context/archive/)
 
-Szkielet pochodzi z 10x Astro Startera — opis poniżej.
+## Co potrafi
 
-## Tech Stack
+- Konto: rejestracja, logowanie i wylogowanie; po zalogowaniu uczeń trafia do swoich zestawów.
+- Zestawy: tworzenie, zmiana nazwy, usuwanie.
+- Słówka: wklejanie listy „niemieckie ; polskie” z podglądem każdego wiersza, poprawianie, usuwanie.
+- Sesja powtórek: uczeń wpisuje niemieckie słówko, od razu widzi werdykt, a słówko dostaje termin następnej powtórki.
+- Postęp zestawu: „start” to odsetek słówek z poprawną pierwszą odpowiedzią, „teraz” to odsetek słówek opanowanych. Słówko jest opanowane, gdy następna powtórka wypada za co najmniej 7 dni albo gdy żadna odpowiedź nie była błędna. Oba liczą się tylko od słówek, na które uczeń już odpowiedział.
 
-- [Astro](https://astro.build/) v7 - Modern web framework with server-first rendering
-- [React](https://react.dev/) v19 - UI library for interactive components
-- [TypeScript](https://www.typescriptlang.org/) v6 - Type-safe JavaScript
-- [Tailwind CSS](https://tailwindcss.com/) v4 - Utility-first CSS framework
-- [Supabase](https://supabase.com/) - Authentication and backend-as-a-service
-- [Cloudflare Workers](https://workers.cloudflare.com/) - Edge deployment runtime
+Dane ucznia są niewidoczne dla innych: pilnują tego reguły dostępu w bazie (RLS), a nie tylko strony.
 
-## Prerequisites
+## Technologie
 
-- Node.js v26.13.0 (as specified in `.nvmrc`)
-- npm (comes with Node.js)
+Astro 7 (SSR), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgres i logowanie), Cloudflare Workers.
 
-## Getting Started
+## Uruchomienie
 
-1. Clone the repository:
+Potrzebne: Node.js w wersji z `.nvmrc` i [Docker](https://www.docker.com/) z ok. 7 GB pamięci dla lokalnego Supabase.
 
-```bash
-git clone https://github.com/przeprogramowani/10x-astro-starter.git
-cd 10x-astro-starter
-```
+1. Pobierz kod i zależności:
 
-2. Install dependencies:
+   ```bash
+   git clone https://github.com/DamianSuchodolski/wortweg-v2.git
+   cd wortweg-v2
+   npm install
+   ```
 
-```bash
-npm install
-```
+2. Uruchom lokalny Supabase. Pierwszy start pobiera obrazy i zakłada bazę z migracji:
 
-3. Set up Supabase and configure environment variables — see [Supabase Configuration](#supabase-configuration) below.
+   ```bash
+   npx supabase start
+   ```
 
-4. Create a `.dev.vars` file for local Cloudflare dev secrets:
+3. Skopiuj `.env.example` do `.dev.vars` i wpisz adres oraz klucz publiczny wypisane przez poprzednie polecenie:
 
-```bash
-cp .env.example .dev.vars
-```
+   ```
+   SUPABASE_URL=http://127.0.0.1:54321
+   SUPABASE_KEY=<klucz anon albo publishable>
+   ```
 
-5. Run the development server:
+4. Uruchom aplikację i otwórz http://localhost:4321:
 
-```bash
-npm run dev
-```
+   ```bash
+   npm run dev
+   ```
 
-## Available Scripts
+Lokalny Supabase zatrzymuje `npx supabase stop`. Aby użyć projektu w chmurze, wpisz jego adres i klucz publiczny do `.dev.vars` i wyłącz tam **Authentication → Email → Confirm email**. Przy włączonym potwierdzaniu rejestracja kończy się na `/auth/confirm-email` zamiast na zestawach.
 
-- `npm run dev` - Start development server (Cloudflare workerd runtime)
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint with type-checked rules
-- `npm run lint:fix` - Auto-fix ESLint issues
-- `npm run format` - Run Prettier
-- `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
+Aplikacja używa tylko klucza publicznego. Klucz `service_role` albo `sb_secret_` omija reguły dostępu, więc nigdy go tu nie wpisuj.
 
-## Project Structure
+## Polecenia
 
-```md
-.
-├── src/
-│ ├── layouts/ # Astro layouts
-│ ├── pages/ # Astro pages
-│ │ └── api/ # API endpoints
-│ ├── components/ # UI components (Astro & React)
-│ └── assets/ # Static assets
-├── public/ # Public assets
-├── wrangler.jsonc # Cloudflare Workers config
-```
+| Polecenie              | Co robi                                                                     |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`          | serwer deweloperski                                                         |
+| `npm run build`        | build produkcyjny                                                           |
+| `npm run preview`      | podgląd buildu produkcyjnego w środowisku Cloudflare                        |
+| `npm run lint`         | ESLint; `npm run lint:fix` naprawia, co się da                              |
+| `npx astro check`      | sprawdzanie typów                                                           |
+| `npm run format`       | Prettier                                                                    |
+| `npm run smoke`        | test dymny na działającym serwerze (`BASE_URL`, domyślnie `localhost:4321`) |
+| `npx supabase test db` | testy bazy (pgTAP)                                                          |
 
-## Supabase Configuration
+## Trasy
 
-This project uses [Supabase](https://supabase.com/) for authentication. Environment variables are declared via Astro's `astro:env` schema and are treated as **server-only secrets** — they are never exposed to the client.
+| Trasa                       | Zawartość                                                             |
+| --------------------------- | --------------------------------------------------------------------- |
+| `/`                         | strona główna                                                         |
+| `/auth/signin`              | logowanie                                                             |
+| `/auth/signup`              | rejestracja                                                           |
+| `/auth/confirm-email`       | „Sprawdź skrzynkę”; używana tylko przy włączonym potwierdzaniu adresu |
+| `/sets`                     | lista zestawów i nowy zestaw                                          |
+| `/sets/[id]`                | zestaw: postęp, słówka, wklejanie listy, zmiana nazwy                 |
+| `/sets/[id]/session`        | sesja powtórek                                                        |
+| `/sets/[id]/delete`         | potwierdzenie usunięcia zestawu                                       |
+| `/sets/[id]/words/[wordId]` | poprawienie albo usunięcie słówka                                     |
 
-### First-time setup (local, no cloud project needed)
+Strony pod `/sets` wymagają zalogowania, a pozostałe odsyłają zalogowanego ucznia do zestawów. Decyduje o tym `src/middleware.ts` (`PROTECTED_ROUTES`, `GUEST_ROUTES`).
 
-Requires [Docker](https://www.docker.com/) and ~7 GB RAM.
+## Baza danych
 
-1. Create your `.env` file:
+Schemat jest w `supabase/migrations/`. Gdy lokalny Supabase już działa, nowe migracje stosuje `npx supabase migration up`; `npx supabase db reset` buduje bazę od zera i kasuje lokalne dane.
 
-```bash
-cp .env.example .env
-```
+Reguły powtórek są w funkcjach bazy: `answer_word` ocenia odpowiedź (ae/oe/ue/ss zamiast ä/ö/ü/ß jest poprawne), liczy termin SM-2 i chroni przed powtórnym wysłaniem formularza, `session_next` wybiera następne słówko, `set_progress` liczy postęp. Uczeń nie ma prawa zapisu do tabel postępu.
 
-2. Initialize the local Supabase project (creates a `supabase/` config folder):
+## Testy
 
-```bash
-npx supabase init
-```
+- **Test dymny** (`scripts/smoke.mjs`, bez zależności) przechodzi po HTTP całą drogę ucznia: rejestrację, zestaw, wklejenie listy, sesję, postęp, poprawki i usuwanie. Sprawdza też, że drugie konto nie zobaczy ani nie zmieni niczego z pierwszego. Potrzebuje Supabase z wyłączonym potwierdzaniem adresu. Zostawia dwa konta `smoke-…@example.com`.
+- **Testy bazy** (`supabase/tests/*.sql`, pgTAP) sprawdzają ocenianie, terminy, postęp i izolację kont na każdej tabeli i funkcji.
 
-3. Start the local stack (downloads Docker images on first run):
+Jeśli w Windows pobieranie obrazu `pg_prove` kończy się błędem `docker-credential-desktop`, ustaw dla tego polecenia `DOCKER_CONFIG` na folder z plikiem `config.json` o treści `{}` oraz `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`.
 
-```bash
-npx supabase start
-```
+## CI i wdrożenie
 
-4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
+GitHub Actions sprawdza każdy pull request i każdy push do `main` w dwóch zadaniach: `ci` (lint, typy, build) i `smoke` (lokalny Supabase, testy bazy, test dymny na buildzie produkcyjnym). Nie potrzebują sekretów.
 
-```
-SUPABASE_URL=http://127.0.0.1:54321
-SUPABASE_KEY=<anon key from CLI output>
-```
+Push do `main` wdraża produkcję przez Cloudflare Workers Builds. `SUPABASE_URL` i `SUPABASE_KEY` są w ustawieniach Workera. Migracje stosuje się ręcznie, przed scaleniem kodu, który z nich korzysta: `npx supabase db push --linked`.
 
-5. To stop the stack when done:
+## Licencja
 
-```bash
-npx supabase stop
-```
-
-The local Studio UI is available at `http://localhost:54323`.
-
-The database schema lives in `supabase/migrations/`. `npx supabase start` applies it when it creates the local database; when the stack is already running, apply new migrations with `npx supabase migration up`. `npx supabase db reset` rebuilds the local database from the migrations and deletes local data.
-
-### Using a cloud Supabase project instead
-
-If you prefer to use a hosted Supabase project, add these variables to your `.env` and `.dev.vars` files:
-
-| Variable       | Description                                                |
-| -------------- | ---------------------------------------------------------- |
-| `SUPABASE_URL` | Project URL from Supabase dashboard → Settings → API       |
-| `SUPABASE_KEY` | `anon` public key from Supabase dashboard → Settings → API |
-
-```
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_KEY=<anon-key>
-```
-
-### Email confirmation in local development
-
-By default Supabase requires email confirmation before a user can sign in. To skip this during local development:
-
-1. Open the Supabase dashboard for your project
-2. Go to **Authentication → Email → Confirm email**
-3. Toggle it **off**
-
-Users can then sign in immediately after sign-up without clicking a confirmation link.
-
-### Auth routes
-
-| Route                       | Description                                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/auth/signin`              | Email/password sign-in form                                                                             |
-| `/auth/signup`              | Email/password sign-up form                                                                             |
-| `/auth/confirm-email`       | Post-signup "check your inbox" page                                                                     |
-| `/dashboard`                | Example protected page (redirects to `/auth/signin` if unauthenticated)                                 |
-| `/sets`                     | The learner's word sets: create a set, list own sets (protected)                                        |
-| `/sets/[id]`                | One set: progress, words, paste a list with a row preview and save, rename (protected)                  |
-| `/sets/[id]/session`        | Review session on one set: answer in German, verdict, SM-2 next review, progress at the end (protected) |
-| `/sets/[id]/delete`         | Asks for confirmation before deleting a set with its words and progress (protected)                     |
-| `/sets/[id]/words/[wordId]` | Correct or delete one word; a correction keeps its progress (protected)                                 |
-
-Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
-
-## Deployment
-
-This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
-
-1. Build the project:
-
-```bash
-npm run build
-```
-
-2. Deploy with Wrangler:
-
-```bash
-npx wrangler deploy
-```
-
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
-
-## Smoke test
-
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session), checks the progress of the set before and after it, corrects and deletes a word, renames and deletes the set (including second deletes) and checks that neither account can see, add to, answer in, change or delete the other's set and words. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
-
-```bash
-npm run dev            # or: npm run build && npm run preview
-BASE_URL=http://localhost:4321 npm run smoke
-```
-
-It needs a reachable Supabase instance (local or cloud) with email confirmation disabled and the migrations applied. Every run leaves two test accounts and their sets behind.
-
-> **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
-
-## Database tests
-
-The review rules live in the database (`answer_word`: grading with ae/oe/ue/ss tolerance, SM-2, protection against a resubmitted form; `session_next`: order of the session; `set_progress`: progress of a set). `supabase/tests/*.sql` checks them with pgTAP, together with account isolation on every table and function.
-
-Progress has two values, both counted only from the words already answered: "start" is the share of words whose first answer was correct, "teraz" the share of mastered words (the last answer scheduled the next review at least 7 days ahead, or no answer has ever been wrong).
-
-Run the tests with:
-
-```bash
-npx supabase test db
-```
-
-It needs the local Supabase running. On Windows, if pulling the `pg_prove` image fails on `docker-credential-desktop`, point Docker at an empty config for that command: `DOCKER_CONFIG=<folder with config.json containing {}> DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine npx supabase test db`.
-
-## CI
-
-GitHub Actions runs two jobs on every push and PR to `main`:
-
-- **ci** — lint, `astro check` and build. No secrets required.
-- **smoke** — starts a local Supabase via the Supabase CLI, runs the database tests (`supabase test db`), builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
-
-## License
-
-MIT
+MIT. Szkielet pochodzi z [10x Astro Startera](https://github.com/przeprogramowani/10x-astro-starter).

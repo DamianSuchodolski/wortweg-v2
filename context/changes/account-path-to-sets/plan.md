@@ -248,25 +248,25 @@ Bez zmian w bazie. Wycofanie: wdrożenie poprzedniej wersji.
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 4a64264
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — 4a64264
+- [x] 2.3 Build przechodzi: `npm run build` — 4a64264
 
 #### Manual
 
-- [x] 2.4 Cały przepływ od strony głównej do pierwszego zestawu jest po polsku i czytelny przy 375 px w Chromium i Firefoksie
-- [x] 2.5 Błędy pól i błędy serwera widać przy formularzu
+- [x] 2.4 Cały przepływ od strony głównej do pierwszego zestawu jest po polsku i czytelny przy 375 px w Chromium i Firefoksie — 4a64264
+- [x] 2.5 Błędy pól i błędy serwera widać przy formularzu — 4a64264
 
 ### Phase 3: Test dymny i README
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Lint przechodzi: `npm run lint`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Lint przechodzi: `npm run lint`
 
 #### Manual
 
-- [ ] 3.3 Polecenia w README zgadzają się ze skryptami i działają
+- [x] 3.3 Polecenia w README zgadzają się ze skryptami i działają
 
 ### Phase 4: Wydanie
 
