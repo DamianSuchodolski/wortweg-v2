@@ -275,6 +275,28 @@ Migracja addytywna (jedna funkcja). Wycofanie: wdrożenie poprzedniego kodu, pot
 - Ryzyko limitu procesora: `context/foundation/infrastructure.md`
 - Wzorzec funkcji i testów: `supabase/migrations/20261222212929_create_review_progress.sql`, `supabase/tests/`
 
+## Pomiar czasu procesora
+
+Produkcja, 2026-12-23, wersja z PR #13; `cpuTime` z `wrangler tail --format json`, test dymny i osobne wejścia na strony (w tym zestaw z 200 słówkami i ekran końca sesji).
+
+| Strona                    | Pomiary | Mediana | 90. percentyl | Maksimum |
+| ------------------------- | ------- | ------- | ------------- | -------- |
+| `GET /sets/<id>`          | 18      | 11 ms   | 54 ms         | 55 ms    |
+| `GET /sets/<id>/session`  | 50      | 8 ms    | 34 ms         | 48 ms    |
+| `POST /sets/<id>`         | 12      | 20 ms   | 41 ms         | 63 ms    |
+| `POST /sets/<id>/session` | 12      | 12 ms   | 32 ms         | 75 ms    |
+| `GET /auth/signin`        | 21      | 6 ms    | 44 ms         | 46 ms    |
+
+- Wszystkie 154 zarejestrowane żądania mają wynik `ok`, bez wyjątków i błędów w logach. Podgląd logów pokazał tylko część ruchu, ale każde wejście pomiarowe odpowiedziało kodem 200, więc przekroczenie limitu nie umknęło.
+- Ekran postępu nie jest wyraźnie cięższy od strony logowania. Pojedyncze żądania każdej strony przekraczają 10 ms i nie kończą się błędem.
+- Pomiar nie obejmuje ruchu wielu uczniów naraz (najwyżej trzy równoległe przebiegi). Jeśli w logach pojawi się wynik `exceededCpu`, `infrastructure.md` przewiduje przejście na plan za $5.
+
+## Odstępstwa od planu
+
+- **Faza 2:** opis wartości stoi pod liczbą, nie obok etykiety — na telefonie zawijał się i przesuwał liczby.
+- **Faza 3:** po przeglądzie implementacji doszedł krok „późniejszy błąd obniża »teraz«, a nie »start«” oraz test pgTAP na wybór słówek po `words.set_id`.
+- **Kolejność:** przegląd implementacji odbył się przed scaleniem PR #13, a poprawki weszły do tego samego PR.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -319,11 +341,11 @@ Migracja addytywna (jedna funkcja). Wycofanie: wdrożenie poprzedniego kodu, pot
 
 #### Automated
 
-- [ ] 4.1 CI na PR jest zielone: `gh pr checks`
+- [x] 4.1 CI na PR jest zielone: `gh pr checks`
 
 #### Manual
 
-- [ ] 4.2 `db push --dry-run` pokazuje tylko migrację `create_set_progress`, a `db push` kończy się bez błędu; uprawnienia funkcji jak lokalnie
-- [ ] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma wyników innych niż `ok`
-- [ ] 4.4 Czas procesora stron zestawu i sesji jest zmierzony i zapisany w planie
-- [ ] 4.5 Konta testowe z przebiegu na produkcji są usunięte
+- [x] 4.2 `db push --dry-run` pokazuje tylko migrację `create_set_progress`, a `db push` kończy się bez błędu; uprawnienia funkcji jak lokalnie
+- [x] 4.3 Test dymny przechodzi na produkcji, a log Workera nie ma wyników innych niż `ok`
+- [x] 4.4 Czas procesora stron zestawu i sesji jest zmierzony i zapisany w planie
+- [x] 4.5 Konta testowe z przebiegu na produkcji są usunięte
