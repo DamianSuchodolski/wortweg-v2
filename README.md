@@ -147,16 +147,17 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 ### Auth routes
 
-| Route                 | Description                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                                                             |
-| `/auth/signup`        | Email/password sign-up form                                                                             |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                                                     |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated)                                 |
-| `/sets`               | The learner's word sets: create a set, list own sets (protected)                                        |
-| `/sets/[id]`          | One set: progress, words, paste a list with a row preview and save, rename (protected)                  |
-| `/sets/[id]/session`  | Review session on one set: answer in German, verdict, SM-2 next review, progress at the end (protected) |
-| `/sets/[id]/delete`   | Asks for confirmation before deleting a set with its words and progress (protected)                     |
+| Route                       | Description                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/signin`              | Email/password sign-in form                                                                             |
+| `/auth/signup`              | Email/password sign-up form                                                                             |
+| `/auth/confirm-email`       | Post-signup "check your inbox" page                                                                     |
+| `/dashboard`                | Example protected page (redirects to `/auth/signin` if unauthenticated)                                 |
+| `/sets`                     | The learner's word sets: create a set, list own sets (protected)                                        |
+| `/sets/[id]`                | One set: progress, words, paste a list with a row preview and save, rename (protected)                  |
+| `/sets/[id]/session`        | Review session on one set: answer in German, verdict, SM-2 next review, progress at the end (protected) |
+| `/sets/[id]/delete`         | Asks for confirmation before deleting a set with its words and progress (protected)                     |
+| `/sets/[id]/words/[wordId]` | Correct or delete one word; a correction keeps its progress (protected)                                 |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 
@@ -180,7 +181,7 @@ Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session), checks the progress of the set before and after it, renames and deletes the set (including a second delete) and checks that neither account can see, add to, answer in, rename or delete the other's set. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP, then creates word sets with two accounts, pastes a word list (preview, save, duplicates, two saves at once), runs a review session (correct, wrong and resubmitted answers, end of session), checks the progress of the set before and after it, corrects and deletes a word, renames and deletes the set (including second deletes) and checks that neither account can see, add to, answer in, change or delete the other's set and words. Every step prints its response time. Run it against the dev server or the production preview after dependency upgrades:
 
 ```bash
 npm run dev            # or: npm run build && npm run preview

@@ -243,25 +243,25 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 8015cae
+- [x] 2.2 Sprawdzanie typów przechodzi: `npx astro check` — 8015cae
+- [x] 2.3 Build przechodzi: `npm run build` — 8015cae
 
 #### Manual
 
-- [x] 2.4 Poprawka zmienia słówko na liście i nie zmienia postępu; Enter w polu zapisuje
-- [x] 2.5 Puste i powtórzone słówko dają komunikat, a wpisany tekst zostaje
-- [x] 2.6 Usunięcie wraca do zestawu z komunikatem; słówko otwarte w sesji w drugiej karcie daje „Nie znaleziono słówka.”
-- [x] 2.7 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy 100 znakach bez spacji
+- [x] 2.4 Poprawka zmienia słówko na liście i nie zmienia postępu; Enter w polu zapisuje — 8015cae
+- [x] 2.5 Puste i powtórzone słówko dają komunikat, a wpisany tekst zostaje — 8015cae
+- [x] 2.6 Usunięcie wraca do zestawu z komunikatem; słówko otwarte w sesji w drugiej karcie daje „Nie znaleziono słówka.” — 8015cae
+- [x] 2.7 Ekrany są czytelne na telefonie (375 px) w Chromium i Firefoksie, także przy 100 znakach bez spacji — 8015cae
 
 ### Phase 3: Test dymny i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [ ] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [ ] 3.3 Lint przechodzi: `npm run lint`
-- [ ] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
+- [x] 3.3 Lint przechodzi: `npm run lint`
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
 
 ### Phase 4: Wydanie
 
