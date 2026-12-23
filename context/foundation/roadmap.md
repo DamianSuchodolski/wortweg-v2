@@ -3,7 +3,7 @@ project: "Wortweg"
 version: 1
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -129,7 +129,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Unknowns:**
   - Co ekran pokazuje, zanim uczeń odpowie na jakiekolwiek słówko (pusty mianownik)? — Owner: autor. Block: no.
 - **Risk:** Zamyka ścisłą ścieżkę i pierwsze kryterium sukcesu. Ekran liczy z kilku zapytań, a `infrastructure.md` wskazuje limit czasu procesora na żądanie jako ryzyko właśnie dla tego ekranu.
-- **Status:** proposed
+- **Status:** planning
 
 ### S-05: Dzienna pula nowych słówek
 
