@@ -66,6 +66,13 @@ const pastedList = [
 ].join("\n");
 const raceList = "das Fenster ; okno\nder Tisch ; stół";
 
+// Expectations are written before the id is known, so it is replaced with "ID" in the response.
+const withoutSetId = (response) => ({
+  ...response,
+  location: response.location.replaceAll(setIdA, "ID"),
+  body: response.body.replaceAll(setIdA, "ID"),
+});
+
 async function readSetIdA() {
   const response = await request("/sets");
   setIdA = SET_LINK.exec(response.body)?.[1] ?? "";
@@ -246,19 +253,23 @@ const steps = [
   ],
   ["create set rejects empty name", () => createSet("   "), { status: 302, location: "/sets?error=" }],
   [
+    "the set page has the rename form and the delete link",
+    async () => withoutSetId(await request(`/sets/${setIdA}`)),
+    { status: 200, includes: ['<form method="POST" action="/api/sets/ID/rename"', 'href="/sets/ID/delete"'] },
+  ],
+  [
     "renaming a set rejects an empty name",
-    async () => {
-      const response = await renameSet(setIdA, "   ");
-      return { ...response, location: response.location.replace(setIdA, "ID") };
-    },
+    async () => withoutSetId(await renameSet(setIdA, "   ")),
     { status: 302, location: "/sets/ID?error=" },
   ],
   [
     "account A renames its set",
-    async () => {
-      await renameSet(setIdA, renamedSetA);
-      return request(`/sets/${setIdA}?renamed=1`);
-    },
+    async () => withoutSetId(await renameSet(setIdA, renamedSetA)),
+    { status: 302, locationIs: "/sets/ID?renamed=1" },
+  ],
+  [
+    "the set page shows the new name",
+    () => request(`/sets/${setIdA}?renamed=1`),
     { status: 200, includes: [renamedSetA, "Nazwa zapisana."], excludes: [accountA.setName] },
   ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, locationIs: "/" }],
@@ -306,13 +317,14 @@ const steps = [
   // What these two attempts did to the set is checked below, when account A opens it again.
   [
     "account B cannot rename the set of account A",
-    async () => {
-      const response = await renameSet(setIdA, "Taken over");
-      return { ...response, location: response.location.replace(setIdA, "ID") };
-    },
+    async () => withoutSetId(await renameSet(setIdA, "Taken over")),
     { status: 302, locationIs: "/sets/ID" },
   ],
-  ["account B cannot delete the set of account A", () => deleteSet(setIdA), { status: 302, location: "/sets?error=" }],
+  [
+    "account B cannot delete the set of account A",
+    () => deleteSet(setIdA),
+    { status: 302, locationIs: "/sets?deleted=gone" },
+  ],
   ["signout clears session of account B", () => request("/api/auth/signout", { method: "POST" }), { status: 302 }],
   ["account A signs in again", () => signIn(accountA), { status: 302, locationIs: "/" }],
   [
@@ -322,8 +334,16 @@ const steps = [
   ],
   [
     "the delete page names the set and its words",
-    () => request(`/sets/${setIdA}/delete`),
-    { status: 200, includes: [renamedSetA, "Słówka w zestawie: 4", "Usuń na stałe"] },
+    async () => withoutSetId(await request(`/sets/${setIdA}/delete`)),
+    {
+      status: 200,
+      includes: [
+        renamedSetA,
+        "Słówka w zestawie: 4",
+        "Usuń na stałe",
+        '<form method="POST" action="/api/sets/ID/delete"',
+      ],
+    },
   ],
   [
     "opening the delete page deletes nothing",
@@ -337,7 +357,7 @@ const steps = [
     { status: 200, includes: ["Zestaw usunięty."], excludes: [renamedSetA] },
   ],
   ["the deleted set has no page", () => request(`/sets/${setIdA}`), { status: 404, excludes: [renamedSetA] }],
-  ["deleting the set again finds nothing", () => deleteSet(setIdA), { status: 302, location: "/sets?error=" }],
+  ["deleting the set again finds nothing", () => deleteSet(setIdA), { status: 302, locationIs: "/sets?deleted=gone" }],
 ];
 
 function check(actual, expected) {

@@ -30,8 +30,9 @@ export const POST: APIRoute = async (context) => {
     );
   }
   if (!found) {
-    // The second click of a double click, or a set deleted in another tab; someone else's set looks the same.
-    return listWithError("Tego zestawu już nie ma na Twojej liście.");
+    // The second click of a double click, or a set deleted in another tab: not an error for the learner. Someone
+    // else's set looks the same.
+    return context.redirect("/sets?deleted=gone");
   }
 
   return context.redirect("/sets?deleted=1");

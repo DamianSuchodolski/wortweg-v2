@@ -233,6 +233,8 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 - **Faza 3, kontrola testu:** plan zakładał, że zepsuta polityka usuwania da czerwony krok testu dymnego. Nie daje: zapytanie aplikacji ma `where` i zwraca `id`, więc chroni je także polityka odczytu. Przy politykach zmiany i usuwania otwartych dla wszystkich test dymny (56/56) i pierwsza wersja testów pgTAP przechodziły. Dodano dwa testy pgTAP konta B bez filtra i bez `returning`; przy zepsutych politykach pada 5 z 22 testów, po przywróceniu wszystkie przechodzą.
 - **README:** tabela tras obejmuje tylko strony (tworzenia zestawu też w niej nie ma), więc dopisano stronę usuwania i zmianę nazwy, a endpointów nie.
+- **Podwójne usunięcie:** zamiast `/sets?error=…` przekierowanie na `/sets?deleted=gone` i neutralny komunikat `role="status"`, bo czerwony błąd obok formularza tworzenia sugerował niepowodzenie (przegląd implementacji, F5).
+- **Ustawienia zestawu a podgląd listy:** sekcja nie pokazuje się obok podglądu wklejonej listy, bo zapis nazwy przeładowałby stronę i skasował wklejony tekst (F4).
 
 ## Progress
 
@@ -267,10 +269,10 @@ Migracja addytywna. Wycofanie: wdrożenie poprzedniego kodu, potem `drop policy`
 
 #### Automated
 
-- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke`
-- [x] 3.2 Testy bazy przechodzą: `npx supabase test db`
-- [x] 3.3 Lint przechodzi: `npm run lint`
-- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check`
+- [x] 3.1 Rozszerzony test dymny przechodzi na buildzie produkcyjnym: `npm run build`, `npm run preview`, `npm run smoke` — f0bb29d
+- [x] 3.2 Testy bazy przechodzą: `npx supabase test db` — f0bb29d
+- [x] 3.3 Lint przechodzi: `npm run lint` — f0bb29d
+- [x] 3.4 Sprawdzanie typów przechodzi: `npx astro check` — f0bb29d
 
 ### Phase 4: Wydanie
 
