@@ -7,7 +7,7 @@ import { answerWord, getSessionNext } from "@/lib/services/review-session";
 import { getSetProgress } from "@/lib/services/set-progress";
 import { getWordSet, hasWords } from "@/lib/services/words";
 import { createClient } from "@/lib/supabase";
-import { cn } from "@/lib/utils";
+import { cn, isUuid } from "@/lib/utils";
 import type { AnswerResult, SessionNext, SetProgress as Progress, WordSet } from "@/types";
 
 // A review session on plain forms, like the set page: the question is a GET, the answer a POST that
@@ -31,8 +31,6 @@ const answerSchema = z.object({
     .transform((value) => Number(value)),
 });
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 let set: WordSet | null = null;
 let notFound: "set" | "word" | null = null;
 let loadError: string | null = null;
@@ -46,7 +44,7 @@ let givenAnswer = "";
 const { id } = Astro.params;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-if (!id || !UUID_PATTERN.test(id)) {
+if (!isUuid(id)) {
   notFound = "set";
 } else if (!supabase) {
   loadError = "Baza danych nie jest skonfigurowana.";

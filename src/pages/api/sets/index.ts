@@ -1,17 +1,6 @@
 import type { APIRoute } from "astro";
-import { z } from "zod";
-import { createWordSet } from "@/lib/services/word-sets";
+import { NAME_REQUIRED, createWordSet, wordSetNameSchema } from "@/lib/services/word-sets";
 import { createClient } from "@/lib/supabase";
-
-const NAME_REQUIRED = "Podaj nazwę zestawu.";
-
-const createSetSchema = z.object({
-  name: z
-    .string({ error: NAME_REQUIRED })
-    .trim()
-    .min(1, NAME_REQUIRED)
-    .max(100, "Nazwa zestawu może mieć najwyżej 100 znaków."),
-});
 
 function backWithError(message: string) {
   return `/sets?error=${encodeURIComponent(message)}`;
@@ -30,7 +19,7 @@ export const POST: APIRoute = async (context) => {
     // Not a form submission (e.g. a JSON body): answer like any other invalid input instead of a 500.
     return context.redirect(backWithError(NAME_REQUIRED));
   }
-  const parsed = createSetSchema.safeParse({ name: form.get("name") });
+  const parsed = wordSetNameSchema.safeParse({ name: form.get("name") });
   if (!parsed.success) {
     return context.redirect(backWithError(parsed.error.issues[0]?.message ?? NAME_REQUIRED));
   }
