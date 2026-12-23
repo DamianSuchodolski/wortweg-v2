@@ -165,11 +165,11 @@ Dane i tabele się nie zmieniają. Działająca wersja aplikacji współpracuje 
 
 #### Automated
 
-- [ ] 1.1 Testy bazy przechodzą na niezmienionej funkcji: `npx supabase test db`
+- [x] 1.1 Testy bazy przechodzą na niezmienionej funkcji: `npx supabase test db`
 
 #### Manual
 
-- [ ] 1.2 Test jest czerwony po celowej zmianie wzoru w wycofanej transakcji (np. odstęp 5 zamiast 6)
+- [x] 1.2 Test jest czerwony po celowej zmianie wzoru w wycofanej transakcji (np. odstęp 5 zamiast 6)
 
 ### Phase 2: Dwie funkcje
 
