@@ -1,10 +1,10 @@
 ---
 change_id: rename-delete-set
 title: Zmiana nazwy i usunięcie zestawu
-status: impl_reviewed
+status: archived
 created: 2026-12-23
 updated: 2026-12-23
-archived_at: null
+archived_at: 2026-12-23T08:38:37Z
 ---
 
 ## Notes

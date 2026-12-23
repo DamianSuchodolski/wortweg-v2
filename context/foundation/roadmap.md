@@ -39,16 +39,16 @@ Uczeń uczy się niemieckich słówek z kartek i dokumentów, bez planu: nie wie
 
 ## At a glance
 
-| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status      |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | ----------- |
-| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done        |
-| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done        |
-| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done        |
-| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done        |
-| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed    |
-| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed    |
-| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | in-progress |
-| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed    |
+| ID   | Change ID              | Outcome (user can …)                                                                  | Prerequisites | PRD refs                              | Status   |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
+| S-01 | first-word-set         | uczeń może utworzyć zestaw słówek i zobaczyć go na liście swoich zestawów             | —             | FR-004                                | done     |
+| S-02 | paste-word-list        | uczeń może wkleić listę słówek, zobaczyć podgląd wierszy i zapisać rozpoznane słówka  | S-01          | FR-007, FR-008                        | done     |
+| S-03 | first-review-session   | uczeń może odbyć sesję powtórek: wpisuje słówko, widzi werdykt, słówko dostaje termin | S-02          | US-01, FR-011, FR-012, FR-013, FR-014 | done     |
+| S-04 | set-progress-start-now | uczeń może zobaczyć postęp zestawu: „start” i „teraz”                                 | S-03          | US-01, FR-015                         | done     |
+| S-05 | daily-new-word-pool    | uczeń może odbyć sesję z ograniczoną dzienną pulą nowych słówek                       | S-03          | US-01, FR-011                         | proposed |
+| S-06 | account-path-to-sets   | uczeń może sam zarejestrować się, zalogować i wylogować, trafiając do swoich zestawów | S-01          | FR-001, FR-002, FR-003                | proposed |
+| S-07 | rename-delete-set      | uczeń może zmienić nazwę zestawu i usunąć zestaw                                      | S-01          | FR-005, FR-006                        | done     |
+| S-08 | edit-delete-word       | uczeń może poprawić i usunąć słówko                                                   | S-02          | FR-009, FR-010                        | proposed |
 
 ## Streams
 
@@ -167,7 +167,7 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **Unknowns:**
   - Czy usunięcie zestawu wymaga potwierdzenia? PRD odnotował zarzut „przypadkowe usunięcie kasuje postęp” i zostawił wymaganie bez zmian. — Owner: autor. Block: no.
 - **Risk:** Poza ścisłą ścieżką, więc przy braku czasu idzie po niej. Usunięcie zestawu usuwa też jego słówka i odpowiedzi; im później powstaje, tym więcej tabel musi uwzględnić.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-08: Poprawienie i usunięcie słówka
 
@@ -228,3 +228,4 @@ Brak. Logowanie, wdrożenie i CI są w punkcie bazowym. Brakujące elementy tech
 - **S-02: uczeń może wkleić do zestawu listę w formacie „niemieckie ; polskie”, zobaczyć podgląd rozpoznanych i odrzuconych wierszy i zapisać rozpoznane słówka.** — Archived 2026-12-22 → `context/archive/2026-12-22-paste-word-list/`. Lesson: —.
 - **S-03: uczeń może odbyć sesję na zestawie: widzi polskie znaczenie, wpisuje słówko niemieckie, od razu widzi, czy odpowiedź była poprawna, a słówko dostaje termin kolejnej powtórki. Sesja zawiera powtórki zaplanowane na dziś i nowe słówka, na razie bez dziennego limitu.** — Archived 2026-12-22 → `context/archive/2026-12-22-first-review-session/`. Lesson: —.
 - **S-04: uczeń może zobaczyć postęp zestawu jako dwie wartości: „start” i „teraz”, liczone tylko od słówek, na które już odpowiedział.** — Archived 2026-12-23 → `context/archive/2026-12-22-set-progress-start-now/`. Lesson: —.
+- **S-07: uczeń może zmienić nazwę zestawu i usunąć zestaw.** — Archived 2026-12-23 → `context/archive/2026-12-23-rename-delete-set/`. Lesson: —.
